@@ -19,6 +19,8 @@ Hi, I’m **Jegadeesh Nandakumar (JXCK)**. I’m pursuing a **B.E. in Computer S
 
 My focus is **DevOps, cloud infrastructure, and automation**, with a growing interest in DevSecOps. I use my software projects to learn how to deploy, monitor, and maintain systems.
 
+[Technical writing](https://jxck.pages.dev/articles/): Cloudflare Pages release verification and a fictional SQLite lab for pull-request preview cleanup.
+
 ---
 
 ## 🚀 Featured Projects
@@ -165,6 +167,7 @@ Resume-building product with import, editing, guided writing, live preview, and 
 
 | Period | Role | Organization |
 |:--|:--|:--|
+| Sep–Dec 2026 | DevOps Intern | Embryo One |
 | Feb–Mar 2026 | Backend Python Intern | Tamizhan Skills |
 | Feb–Mar 2026 | DevOps and Cloud Automation Intern | Tamizhan Skills |
 | Jun–Jul 2025 | Python Development Intern | Cognifyz Technologies |
