@@ -15,15 +15,21 @@
 
 ## 🧑‍💻 About Me
 
-Hi, I'm **Jegadeesh Nandakumar (Jack)**.
+Hi, I’m **Jegadeesh Nandakumar (JXCK)**. I’m pursuing a **B.E. in Computer Science and Engineering** at **Rajalakshmi Institute of Technology, Chennai** (expected 2028).
 
-I am a **third-year Computer Science and Engineering student** at **Rajalakshmi Institute of Technology, Chennai**. I enjoy building practical software for real use cases—from symposium platforms and billing tools to workflow systems and event-management products.
-
-I use AI-assisted tools to accelerate development and learning, while still focusing on the **workflow, product logic, database structure, deployment process, and failure points** behind what I build.
+My focus is **DevOps, cloud infrastructure, and automation**, with a growing interest in DevSecOps. I use my software projects to learn how to deploy, monitor, and maintain systems.
 
 ---
 
 ## 🚀 Featured Projects
+
+### ⏱️ JLPT N4 Seat Watcher — Scheduled Monitoring
+
+A Python workflow for scheduled seat-availability checks. It restores cached state, prevents overlapping runs, and publishes read-only dashboard data.
+
+[Case study](https://jxck.pages.dev/work/jlpt-seat-watcher/) · [Source](https://github.com/Jxck007/JLPT-Seat-Watcher)
+
+---
 
 ### 🌐 ZYPHORIA'26 — Official Symposium Website
 
