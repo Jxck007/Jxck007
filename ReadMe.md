@@ -4,7 +4,7 @@
 
 <br/>
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7C6AF7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck007.github.io/portfolio)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7C6AF7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck.pages.dev/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jegadeesh-nandakumar/)
 [![LeetCode](https://img.shields.io/badge/LeetCode-jxck007-FFA116?style=for-the-badge&logo=leetcode&logoColor=white)](https://leetcode.com/u/jxck007)
 [![Email](https://img.shields.io/badge/Gmail-Contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
@@ -215,7 +215,7 @@ Resume-building product with import, editing, guided writing, live preview, and 
 
 <div align="center">
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7c6af7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck007.github.io/portfolio)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7c6af7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck.pages.dev/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jegadeesh-nandakumar/)
 [![LeetCode](https://img.shields.io/badge/LeetCode-jxck007-FFA116?style=for-the-badge&logo=leetcode&logoColor=white)](https://leetcode.com/u/jxck007)
 [![Email](https://img.shields.io/badge/Gmail-Contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
