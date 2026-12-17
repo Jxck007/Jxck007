@@ -60,9 +60,9 @@ Tamil–English invoicing, customer management, and cloud sync for a family busi
 
 Open to DevOps, cloud infrastructure, and platform engineering internships.
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-5746A4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck.pages.dev/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-5746A4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxcks.dev/)
 [![GitHub](https://img.shields.io/badge/GitHub-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Jxck007)
 [![LeetCode](https://img.shields.io/badge/LeetCode-35302B?style=for-the-badge&logo=leetcode&logoColor=FFA116)](https://leetcode.com/u/jxck007)
 [![Email](https://img.shields.io/badge/Email-B94237?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
 
-[Read my technical articles](https://jxck.pages.dev/articles/)
+[Read my technical articles](https://jxcks.dev/articles/)
