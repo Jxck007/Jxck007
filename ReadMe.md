@@ -36,21 +36,33 @@ Tamil–English invoicing, customer management, and cloud sync for a family busi
 
 </details>
 
-## What I use
+## Skills
 
-Linux · Python · Bash · Git · GitHub Actions
+![Linux](https://img.shields.io/badge/Linux-20252B?style=for-the-badge&logo=linux&logoColor=FCC624)
+![Python](https://img.shields.io/badge/Python-285A86?style=for-the-badge&logo=python&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-344439?style=for-the-badge&logo=gnubash&logoColor=white)
+![Git](https://img.shields.io/badge/Git-B33A28?style=for-the-badge&logo=git&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-195DAA?style=for-the-badge&logo=githubactions&logoColor=white)
 
-## Contribution arcade
+## 🐍 Contribution Snake
+
+<div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/pacman-dark.svg">
-  <img src="./assets/pacman-light.svg" alt="Pac-Man animation over JXCK's public GitHub contributions">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Jxck007/Jxck007/output/github-snake-dark.svg"/>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Jxck007/Jxck007/output/github-snake.svg"/>
+  <img alt="GitHub contribution snake" src="https://raw.githubusercontent.com/Jxck007/Jxck007/output/github-snake.svg" width="95%"/>
 </picture>
 
-<sub>Built from the public contribution calendar on 17 Dec 2026.</sub>
+</div>
 
-## Find me
-
-[Portfolio](https://jxck.pages.dev/) · [Technical writing](https://jxck.pages.dev/articles/) · [Email](mailto:jdnk5607@gmail.com)
+## Connect with me
 
 Open to DevOps, cloud infrastructure, and platform engineering internships.
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-5746A4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck.pages.dev/)
+[![GitHub](https://img.shields.io/badge/GitHub-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Jxck007)
+[![LeetCode](https://img.shields.io/badge/LeetCode-35302B?style=for-the-badge&logo=leetcode&logoColor=FFA116)](https://leetcode.com/u/jxck007)
+[![Email](https://img.shields.io/badge/Email-B94237?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
+
+[Read my technical articles](https://jxck.pages.dev/articles/)
