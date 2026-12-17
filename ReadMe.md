@@ -4,7 +4,7 @@
 
 <br/>
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7C6AF7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck.pages.dev/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7C6AF7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxcks.dev/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jegadeesh-nandakumar/)
 [![LeetCode](https://img.shields.io/badge/LeetCode-jxck007-FFA116?style=for-the-badge&logo=leetcode&logoColor=white)](https://leetcode.com/u/jxck007)
 [![Email](https://img.shields.io/badge/Gmail-Contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
@@ -19,7 +19,7 @@ Hi, I’m **Jegadeesh Nandakumar (JXCK)**. I’m pursuing a **B.E. in Computer S
 
 My focus is **DevOps, cloud infrastructure, and automation**, with a growing interest in DevSecOps. I use my software projects to learn how to deploy, monitor, and maintain systems.
 
-[Technical writing](https://jxck.pages.dev/articles/): Cloudflare Pages release verification and a fictional SQLite lab for pull-request preview cleanup.
+[Technical writing](https://jxcks.dev/articles/): Cloudflare Pages release verification and a fictional SQLite lab for pull-request preview cleanup.
 
 ---
 
@@ -29,7 +29,7 @@ My focus is **DevOps, cloud infrastructure, and automation**, with a growing int
 
 A Python workflow for scheduled seat-availability checks. It restores cached state, prevents overlapping runs, and publishes read-only dashboard data.
 
-[Case study](https://jxck.pages.dev/work/jlpt-seat-watcher/) · [Source](https://github.com/Jxck007/JLPT-Seat-Watcher)
+[Case study](https://jxcks.dev/work/jlpt-seat-watcher/) · [Source](https://github.com/Jxck007/JLPT-Seat-Watcher)
 
 ---
 
@@ -224,7 +224,7 @@ Resume-building product with import, editing, guided writing, live preview, and 
 
 <div align="center">
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7c6af7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck.pages.dev/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7c6af7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxcks.dev/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jegadeesh-nandakumar/)
 [![LeetCode](https://img.shields.io/badge/LeetCode-jxck007-FFA116?style=for-the-badge&logo=leetcode&logoColor=white)](https://leetcode.com/u/jxck007)
 [![Email](https://img.shields.io/badge/Gmail-Contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
