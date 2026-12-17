@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="./assets/jack-terminal.svg" width="100%" alt="Jack terminal profile with ASCII portrait"/>
+<img src="./assets/jack-terminal-boot.svg" width="100%" alt="Jack terminal profile with ASCII portrait"/>
 
 <br/>
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7C6AF7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck.pages.dev/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jegadeesh-nandakumar/)
 [![LeetCode](https://img.shields.io/badge/LeetCode-jxck007-FFA116?style=for-the-badge&logo=leetcode&logoColor=white)](https://leetcode.com/u/jxck007)
-[![Email](https://img.shields.io/badge/Gmail-Contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
+[![Email](https://img.shields.io/badge/Email-Contact-C83C30?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
 
 </div>
 
@@ -15,11 +15,11 @@
 
 ## 🧑‍💻 About Me
 
-Hi, I’m **Jegadeesh Nandakumar (JXCK)**. I’m pursuing a **B.E. in Computer Science and Engineering** at **Rajalakshmi Institute of Technology, Chennai** (expected 2028).
+**Jegadeesh Nandakumar (JXCK)**
 
-My focus is **DevOps, cloud infrastructure, and automation**, with a growing interest in DevSecOps. I use my software projects to learn how to deploy, monitor, and maintain systems.
+I’m a Computer Science and Engineering student at Rajalakshmi Institute of Technology, Chennai (2028), focused on DevOps, cloud infrastructure, and automation.
 
-[Technical writing](https://jxck.pages.dev/articles/): Cloudflare Pages release verification and a fictional SQLite lab for pull-request preview cleanup.
+I’m currently building IGRIS Cinema, a Jellyfin home lab on a repurposed Android phone with automated startup, disk-space checks, and temperature monitoring.
 
 ---
 
@@ -134,9 +134,18 @@ Resume-building product with import, editing, guided writing, live preview, and 
 
 <div align="center">
 
-### Comfortable / Hands-on
+### DevOps & infrastructure
 
+![Linux](https://img.shields.io/badge/Linux-20252B?style=for-the-badge&logo=linux&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![AWS EC2](https://img.shields.io/badge/AWS%20EC2-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![Git](https://img.shields.io/badge/Git-D0462C?style=for-the-badge&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-3D4A40?style=for-the-badge&logo=gnubash&logoColor=white)
+
+### Other hands-on tools
+
 ![SQL](https://img.shields.io/badge/SQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
@@ -145,19 +154,20 @@ Resume-building product with import, editing, guided writing, live preview, and 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 
-### Project Exposure / Learning Through Builds
+### Project and home-lab tools
 
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-347944?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-C75C13?style=for-the-badge&logo=grafana&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=python&logoColor=white)
 
-### Currently Learning
+### Currently learning
 
-![Docker](https://img.shields.io/badge/Docker-Learning-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-Learning-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
-![CI/CD](https://img.shields.io/badge/CI%2FCD-Learning-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![OpenTofu](https://img.shields.io/badge/OpenTofu-595113?style=for-the-badge&logo=opentofu&logoColor=white)
 
 </div>
 
@@ -222,12 +232,16 @@ Resume-building product with import, editing, guided writing, live preview, and 
 
 ## 📬 Connect With Me
 
+Open to DevOps, cloud infrastructure, and platform engineering internships.
+
+[Technical writing](https://jxck.pages.dev/articles/): Cloudflare Pages release verification and a fictional SQLite lab for pull-request preview cleanup.
+
 <div align="center">
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-Visit-7c6af7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jxck.pages.dev/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jegadeesh-nandakumar/)
 [![LeetCode](https://img.shields.io/badge/LeetCode-jxck007-FFA116?style=for-the-badge&logo=leetcode&logoColor=white)](https://leetcode.com/u/jxck007)
-[![Email](https://img.shields.io/badge/Gmail-Contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
+[![Email](https://img.shields.io/badge/Email-Contact-C83C30?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
 
 <br/><br/>
 
