@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-room.svg" width="100%" alt="Jack's ops room: live Chennai weather in the window, latest public commits on the monitor, commits per day on the rack and top languages on the shelf"/>
+<img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-room.svg" width="100%" alt="Jack's ops room: live Chennai weather in the window, latest public commits on the monitor, commits per day on the rack, this week on the whiteboard"/>
 
-<sub>The window shows the weather in Chennai right now. The monitor scrolls my latest public commits. Redrawn every hour by a GitHub Action in this repo.</sub>
+<sub>The window follows the real weather in Chennai (rain, clouds, fog, storms, day and night). The monitor scrolls my latest public commits, the rack lights up for each day I commit and the plant grows with the year. Redrawn every hour by a GitHub Action in this repo.</sub>
 
 ### Jegadeesh Nandakumar (JXCK) · DevOps & cloud automation · CSE '28, RIT Chennai
 
@@ -27,6 +27,10 @@ DevOps intern at **Embryo One** (Sep–Dec 2026). I learn infrastructure by ship
 | 🧾 **BillEase** | Tamil and English billing for a real family business (React, Firebase) | [Live](https://bill-ease-gamma.vercel.app) · [Code](https://github.com/Jxck007/BillEase) |
 | 🎮 **Mystery Box** | Ran live for about 65 teams: scoring, leaderboard, admin (Supabase) | [Live](https://mystery-box-seven.vercel.app) · [Code](https://github.com/Jxck007/Mystery-Box) |
 | 📄 **Forge Resume** | AI-assisted resume builder with live preview and export | [Live](https://forge-resume-six.vercel.app/) · [Code](https://github.com/Jxck007/Forge-Resume) |
+
+## Live services
+
+<img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-status.svg" width="100%" alt="Status board of my deployed sites, checked every hour"/>
 
 <details>
 <summary><b>More projects and experience</b></summary>
@@ -63,11 +67,7 @@ DevOps intern at **Embryo One** (Sep–Dec 2026). I learn infrastructure by ship
 
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Jxck007/Jxck007/output/github-snake-dark.svg"/>
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Jxck007/Jxck007/output/github-snake.svg"/>
-  <img alt="GitHub contribution snake" src="https://raw.githubusercontent.com/Jxck007/Jxck007/output/github-snake.svg" width="90%"/>
-</picture>
+<img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-graph.svg" width="100%" alt="Contributions per week for the last year"/>
 
 <img src="https://leetcard.jacoblin.cool/jxck007?theme=dark&font=Fira+Code&border=0&radius=12" width="420" alt="LeetCode progress"/>
 
