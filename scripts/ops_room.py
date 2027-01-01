@@ -459,14 +459,168 @@ def status(svcs):
     return card(840, hgt, body, f"Live services: {up} of {len(svcs)} up")
 
 
+# ---------------- portfolio sections ----------------
+# Content the README shows as cards. Edit here; the Action redraws hourly.
+PROJECTS = [
+    ("JLPT-Seat-Watcher", "JLPT N4 Seat Watcher", "Scheduled monitoring: cached state, no overlapping runs, read-only dashboard.", ["Python", "GitHub Actions"]),
+    ("BillEase", "BillEase", "Tamil and English billing and invoices for a real family business.", ["React", "TypeScript", "Firebase"]),
+    ("Mystery-Box", "Mystery Box", "Ran live for about 65 teams: scoring, leaderboard and admin tools.", ["TypeScript", "Supabase"]),
+    ("Forge-Resume", "Forge Resume", "AI-assisted resume builder with import, live preview and export.", ["React", "TypeScript", "Firebase"]),
+]
+SOCIALS = [
+    ("portfolio", "portfolio", "jxcks.dev"),
+    ("linkedin", "linkedin", "jegadeesh-nandakumar"),
+    ("leetcode", "leetcode", "jxck007"),
+    ("email", "email", "jdnk5607@gmail.com"),
+]
+EXPERIENCE = [
+    ("Sep–Dec 2026", "DevOps Intern", "Embryo One"),
+    ("Feb–Mar 2026", "DevOps and Cloud Automation Intern", "Tamizhan Skills"),
+    ("Feb–Mar 2026", "Backend Python Intern", "Tamizhan Skills"),
+    ("Jun–Jul 2025", "Python Development Intern", "Cognifyz Technologies"),
+    ("Jun–Jul 2025", "Python Developer Intern", "CodSoft"),
+]
+WINS = ["2nd prize, Unlock AI, VIT Chennai Vibrance 2026", "Assistant Coordinator, Mystery Box (about 65 teams)"]
+TOOLBOX = [("comfortable", ["Python", "SQL", "Firebase", "Supabase", "Flutter", "Dart"]),
+           ("building with", ["TypeScript", "React", "Flask", "Tailwind", "SQLAlchemy"]),
+           ("learning", ["Docker", "AWS", "CI/CD", "IaC", "Networking"])]
+ARTICLES_REPO, ARTICLES_PATH = "Jxck007/portfolio-v2", "portfolio-v2/src/content/articles"
+
+
+def repo_info():
+    out = {}
+    for name, *_ in PROJECTS:
+        try:
+            r = get_json(f"https://api.github.com/repos/{USER}/{name}")
+            out[name] = {"stars": r["stargazers_count"], "pushed": r["pushed_at"][:10], "lang": r.get("language") or ""}
+        except Exception as e:  # noqa: BLE001
+            warn(f"repo {name}: {e}")
+    return out
+
+
+def articles():
+    try:
+        items = get_json(f"https://api.github.com/repos/{ARTICLES_REPO}/contents/{ARTICLES_PATH}")
+    except Exception as e:  # noqa: BLE001
+        warn(f"articles: {e}")
+        return []
+    out = []
+    for it in items:
+        if not it["name"].endswith(".md"):
+            continue
+        try:
+            req = urllib.request.Request(it["download_url"], headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                text = r.read().decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
+            continue
+        meta = {}
+        for line in text.split("---")[1].splitlines() if text.startswith("---") else []:
+            if ":" in line:
+                k, v = line.split(":", 1)
+                meta[k.strip()] = v.strip().strip('"')
+        if meta.get("title") and meta.get("publishedOn"):
+            out.append({"title": meta["title"], "theme": meta.get("theme", "").title(), "date": meta["publishedOn"],
+                        "slug": meta.get("slug", it["name"][:-3])})
+    return sorted(out, key=lambda a: a["date"], reverse=True)[:3]
+
+
+def ago(date):
+    d = (dt.datetime.now(IST).date() - dt.date.fromisoformat(date)).days
+    return "today" if d <= 0 else "yesterday" if d == 1 else f"{d} days ago" if d < 45 else f"{d // 30} months ago"
+
+
+def wrap(text, n):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 > n and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    return lines + ([cur] if cur else [])
+
+
+def chips(items, x, y, size=11):
+    out = []
+    for it in items:
+        w = 14 + len(it) * size * 0.58
+        out.append(f'<rect x="{x:.0f}" y="{y}" width="{w:.0f}" height="22" rx="11" fill="{RAISED}" stroke="{LINE}"/>'
+                   f'<text x="{x + w / 2:.0f}" y="{y + 15}" fill="{INK}" font-size="{size}" text-anchor="middle">{escape(it)}</text>')
+        x += w + 8
+    return "".join(out)
+
+
+def project_card(p, info):
+    name, title, desc, stack = p
+    i = info.get(name) or {}
+    lines = "".join(f'<text x="24" y="{78 + k * 17}" fill="{MUTED}" font-size="12.5">{escape(ln)}</text>' for k, ln in enumerate(wrap(desc, 52)[:2]))
+    meta = f'★ {i["stars"]} · updated {ago(i["pushed"])}' if i else "open source"
+    body = (f'<g class="in"><text x="24" y="36" fill="{INK}" font-size="17" font-weight="600" letter-spacing="-.3">{escape(title)}</text>'
+            f'<text x="386" y="36" fill="{ACCENT}" font-size="15" text-anchor="end">↗</text>'
+            f'<text x="24" y="54" fill="{MUTED}" font-size="10.5" font-family="{MONO}">{escape(USER)}/{escape(name)}</text>{lines}'
+            f'{chips(stack, 24, 114)}'
+            f'<text x="386" y="130" fill="{MUTED}" font-size="11" text-anchor="end">{escape(meta)}</text></g>')
+    return card(410, 152, body, f"{title}: {desc}")
+
+
+def social_card(label, handle):
+    body = (f'<g class="in"><text x="18" y="24" fill="{MUTED}" font-size="10.5">{escape(label)}</text>'
+            f'<text x="18" y="43" fill="{INK}" font-size="13" font-weight="500">{t(handle, 22)}</text>'
+            f'<text x="186" y="38" fill="{ACCENT}" font-size="15" text-anchor="end">↗</text></g>')
+    return card(202, 58, body, f"{label}: {handle}")
+
+
+def experience_card():
+    rows = []
+    for k, (when, role, org) in enumerate(EXPERIENCE):
+        y = 64 + k * 34
+        dot = f'<circle cx="31" cy="{y - 4}" r="5" fill="{ACCENT}" class="live"/>' if k == 0 else f'<circle cx="31" cy="{y - 4}" r="4" fill="{PAPER}" stroke="{LINE}" stroke-width="1.6"/>'
+        rows.append(f'<g class="in" style="animation-delay:{k * .06:.2f}s">{dot}'
+                    f'<text x="50" y="{y}" fill="{INK}" font-size="13.5" font-weight="500">{escape(role)}</text>'
+                    f'<text x="50" y="{y + 15}" fill="{MUTED}" font-size="11">{escape(org)}</text>'
+                    f'<text x="420" y="{y}" fill="{MUTED}" font-size="11" text-anchor="end">{escape(when)}</text></g>')
+    line = f'<rect x="30" y="60" width="2" height="{34 * (len(EXPERIENCE) - 1)}" fill="{LINE}"/>'
+    wins = "".join(f'<g class="in" style="animation-delay:{.3 + k * .06:.2f}s"><rect x="470" y="{58 + k * 44}" width="8" height="8" fill="{ACCENT}"/>'
+                   + "".join(f'<text x="490" y="{66 + k * 44 + j * 16}" fill="{INK}" font-size="12.5">{escape(ln)}</text>' for j, ln in enumerate(wrap(w, 40)))
+                   + '</g>' for k, w in enumerate(WINS))
+    h = 64 + 34 * len(EXPERIENCE)
+    body = (f'<text x="24" y="32" fill="{INK}" font-size="14" font-weight="600">experience</text>'
+            f'<text x="470" y="32" fill="{INK}" font-size="14" font-weight="600">wins</text>'
+            f'<rect x="446" y="22" width="1" height="{h - 44}" fill="{LINE}"/>{line}{"".join(rows)}{wins}')
+    return card(840, h, body, "Experience and wins")
+
+
+def toolbox_card():
+    rows = "".join(f'<g class="in" style="animation-delay:{k * .08:.2f}s"><text x="24" y="{66 + k * 38}" fill="{MUTED}" font-size="11">{label}</text>'
+                   f'{chips(items, 130, 51 + k * 38, 12)}</g>' for k, (label, items) in enumerate(TOOLBOX))
+    return card(840, 66 + 38 * len(TOOLBOX) - 8, f'<text x="24" y="32" fill="{INK}" font-size="14" font-weight="600">toolbox</text>{rows}', "Toolbox")
+
+
+def writing_card(posts):
+    if not posts:
+        return None
+    rows = "".join(f'<g class="in" style="animation-delay:{k * .08:.2f}s"><text x="24" y="{70 + k * 46}" fill="{INK}" font-size="14" font-weight="500">{t(p["title"], 72)}</text>'
+                   f'<text x="24" y="{87 + k * 46}" fill="{MUTED}" font-size="11">{escape(p["theme"].lower())} · {dt.date.fromisoformat(p["date"]).strftime("%d %b %Y")}</text>'
+                   f'<text x="816" y="{70 + k * 46}" fill="{ACCENT}" font-size="14" text-anchor="end">↗</text></g>' for k, p in enumerate(posts))
+    body = (f'<text x="24" y="32" fill="{INK}" font-size="14" font-weight="600">latest writing <tspan fill="{MUTED}" font-weight="400">· jxcks.dev/articles</tspan></text>{rows}')
+    return card(840, 52 + 46 * len(posts), body, "Latest writing: " + "; ".join(p["title"] for p in posts))
+
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     out = args[0] if args else "dist"
     os.makedirs(out, exist_ok=True)
     if "--sample" in sys.argv:
         w, lines, prof, svcs = sample()
+        info = {n: {"stars": 1, "pushed": "2026-12-20", "lang": ""} for n, *_ in PROJECTS}
+        posts = [{"title": "Measuring local LLM inference on an 8 GB CPU laptop", "theme": "Local Systems", "date": "2026-12-24", "slug": "a"},
+                 {"title": "Why an interrupted submission needs reconciliation before retry", "theme": "Workflow Engineering", "date": "2026-12-24", "slug": "b"},
+                 {"title": "Operating a small Linux home lab on an Android phone", "theme": "Self-Hosting", "date": "2026-12-24", "slug": "c"}]
     else:
         w, lines, prof, svcs = weather(), commits(), profile(), services()
+        info, posts = repo_info(), articles()
 
     def save(name, svg):
         if svg:
@@ -478,6 +632,13 @@ def main():
         save("ops-stats.svg", stats(prof))
         save("ops-graph.svg", graph(prof))
     save("ops-status.svg", status(svcs))
+    for p in PROJECTS:
+        save(f"project-{p[0].lower()}.svg", project_card(p, info))
+    for key, label, handle in SOCIALS:
+        save(f"social-{key}.svg", social_card(label, handle))
+    save("ops-experience.svg", experience_card())
+    save("ops-toolbox.svg", toolbox_card())
+    save("ops-writing.svg", writing_card(posts))
     if prof:
         save("ops-3d.svg", skyline(prof))
         save("data.json", json.dumps({"user": USER, "updated": dt.datetime.now(IST).isoformat(timespec="minutes"),
@@ -487,7 +648,7 @@ def main():
             save("index.html", f.read())
         save(".nojekyll", "\n")
     print(f"weather={w and (w['kind'] + (' day' if w['day'] else ' night'))} commits={len(lines)} "
-          f"profile={'ok' if prof else 'missing'} services={[(x['name'], x['state'], x['code']) for x in svcs]}")
+          f"profile={'ok' if prof else 'missing'} repos={len(info)} articles={len(posts)} services={[(x['name'], x['state'], x['code']) for x in svcs]}")
 
 
 if __name__ == "__main__":
