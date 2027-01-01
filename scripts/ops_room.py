@@ -217,7 +217,7 @@ def dots(w, h, pid="g"):
 
 
 def card(w, h, body, label, extra_css=""):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{SANS}" role="img" aria-label="{label}">'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{SANS}" role="img" aria-label="{escape(label, {'"': '&quot;'})}">'
             f'<style>{MOTION}{extra_css}</style>'
             f'<rect width="{w}" height="{h}" rx="12" fill="{PAPER}"/>{dots(w, h)}'
             f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12" fill="none" stroke="{LINE}"/>{body}</svg>\n')
@@ -461,40 +461,58 @@ def status(svcs):
 
 # ---------------- portfolio sections ----------------
 # Content the README shows as cards. Edit here; the Action redraws hourly.
+# Projects and wording follow the DevOps resume.
 PROJECTS = [
-    ("JLPT-Seat-Watcher", "JLPT N4 Seat Watcher", "Scheduled monitoring: cached state, no overlapping runs, read-only dashboard.", ["Python", "GitHub Actions"]),
-    ("BillEase", "BillEase", "Tamil and English billing and invoices for a real family business.", ["React", "TypeScript", "Firebase"]),
-    ("Mystery-Box", "Mystery Box", "Ran live for about 65 teams: scoring, leaderboard and admin tools.", ["TypeScript", "Supabase"]),
-    ("Forge-Resume", "Forge Resume", "AI-assisted resume builder with import, live preview and export.", ["React", "TypeScript", "Firebase"]),
+    ("devsecops", "ai-studio-devsecops-assignment", "DevSecOps & Reliability Lab",
+     "AI-assisted 13-service Docker Compose testbed with Nginx, Prometheus/Grafana and Alertmanager; six CI security and quality gates (Gitleaks, Bandit, pip-audit, Trivy, config and integration tests).",
+     "Reduced API p95 by 62–67% in paired k6 tests; four 50-VU runs under 500 ms, 0% HTTP failures.",
+     ["Docker Compose", "GitHub Actions", "k6"]),
+    ("igris", None, "IGRIS Cinema",
+     "Private ARM64 Android server with Termux, runit and Tailscale; monitors 11 services, records SQLite telemetry and exposes nine web interfaces without laptop SSH tunnels.",
+     "Recovery after stopping supervised services: SSH median 1.83 s (3 trials), Jellyfin 8.63 s, Seerr 16.19 s; 12 isolated package-updater tests passed.",
+     ["ARM64", "Termux", "runit", "Tailscale"]),
+    ("portfolio", "portfolio-v2", "Portfolio Cloud Delivery",
+     "GitHub Actions for build, lint, unit and browser tests and security scanning; Cloudflare Pages production deployments from the main branch.",
+     "HTTPS, redirects, security headers and asset caching for jxcks.dev; all 17 sitemap URLs return HTTP 200; Gitleaks, OSV-Scanner and Trivy.",
+     ["Cloudflare Pages", "GitHub Actions"]),
 ]
+ALSO_BUILT = ["BillEase", "Forge Resume", "Mystery Box", "JLPT Seat Watcher", "ZYPHORIA'26"]
 SOCIALS = [
     ("portfolio", "portfolio", "jxcks.dev"),
     ("linkedin", "linkedin", "jegadeesh-nandakumar"),
-    ("leetcode", "leetcode", "jxck007"),
-    ("email", "email", "jdnk5607@gmail.com"),
+    ("github", "github", "Jxck007"),
+    ("email", "email", "jdnk007@gmail.com"),
 ]
-EXPERIENCE = [
-    ("Sep–Dec 2026", "DevOps Intern", "Embryo One"),
-    ("Feb–Mar 2026", "DevOps and Cloud Automation Intern", "Tamizhan Skills"),
-    ("Feb–Mar 2026", "Backend Python Intern", "Tamizhan Skills"),
-    ("Jun–Jul 2025", "Python Development Intern", "Cognifyz Technologies"),
-    ("Jun–Jul 2025", "Python Developer Intern", "CodSoft"),
+EXPERIENCE = ("DevOps Intern", "ISMO Bio-Photonics (Embryo One)", "Sep 2026 – Dec 2026", [
+    "Supported production cloud infrastructure and GitHub Actions CI/CD, including PR preview deployments with isolated databases.",
+    "Monitored application and infrastructure metrics and logs with Grafana, Prometheus, Loki and Grafana Alloy.",
+    "Ran k6 load tests and Snyk vulnerability scanning within CI/CD workflows.",
+])
+ACHIEVEMENTS = [
+    "Second Prize, Unlock AI – VIT Chennai Vibrance 2026 (Team Jack Sparrow)",
+    "UiPath Academic Alliance Student Automation Developer Associate (Nov 2025)",
+    "Anthropic Claude Academy badges: Claude Code in action, Build an MCP server (Dec 2026)",
+    "Activity Coordinator & Creative Contributor, Centre for Inclusive Innovation, RIT",
 ]
-WINS = ["2nd prize, Unlock AI, VIT Chennai Vibrance 2026", "Assistant Coordinator, Mystery Box (about 65 teams)"]
-TOOLBOX = [("comfortable", ["Python", "SQL", "Firebase", "Supabase", "Flutter", "Dart"]),
-           ("building with", ["TypeScript", "React", "Flask", "Tailwind", "SQLAlchemy"]),
-           ("learning", ["Docker", "AWS", "CI/CD", "IaC", "Networking"])]
+TOOLBOX = [("cloud & delivery", ["AWS", "Linux", "Git", "GitHub", "GitHub Actions", "CI/CD", "Cloudflare", "VPS"]),
+           ("observability & security", ["Grafana", "Prometheus", "Loki", "Grafana Alloy", "k6", "Snyk"]),
+           ("networking & scripting", ["SSH", "DNS", "HTTP/HTTPS", "Bash", "Python", "TypeScript"]),
+           ("data services", ["PostgreSQL", "Supabase", "Firebase"]),
+           ("familiar with", ["Docker", "Docker Compose", "OpenTofu (IaC)", "Trivy"]),
+           ("learning", ["Kubernetes", "Helm"])]
 ARTICLES_REPO, ARTICLES_PATH = "Jxck007/portfolio-v2", "portfolio-v2/src/content/articles"
 
 
 def repo_info():
     out = {}
-    for name, *_ in PROJECTS:
+    for key, repo, *_ in PROJECTS:
+        if not repo:
+            continue
         try:
-            r = get_json(f"https://api.github.com/repos/{USER}/{name}")
-            out[name] = {"stars": r["stargazers_count"], "pushed": r["pushed_at"][:10], "lang": r.get("language") or ""}
+            r = get_json(f"https://api.github.com/repos/{USER}/{repo}")
+            out[key] = {"stars": r["stargazers_count"], "pushed": r["pushed_at"][:10]}
         except Exception as e:  # noqa: BLE001
-            warn(f"repo {name}: {e}")
+            warn(f"repo {repo}: {e}")
     return out
 
 
@@ -552,48 +570,62 @@ def chips(items, x, y, size=11):
 
 
 def project_card(p, info):
-    name, title, desc, stack = p
-    i = info.get(name) or {}
-    lines = "".join(f'<text x="24" y="{78 + k * 17}" fill="{MUTED}" font-size="12.5">{escape(ln)}</text>' for k, ln in enumerate(wrap(desc, 52)[:2]))
-    meta = f'★ {i["stars"]} · updated {ago(i["pushed"])}' if i else "open source"
+    key, repo, title, line1, line2, stack = p
+    i = info.get(key)
+    rows = wrap(line1, 100) + wrap(line2, 100)
+    text = "".join(f'<text x="24" y="{76 + k * 18}" fill="{MUTED if k < len(wrap(line1, 100)) else INK}" font-size="12.5">{escape(ln)}</text>' for k, ln in enumerate(rows))
+    where = f"{USER}/{repo}" if repo else "jxcks.dev/work/igris-cinema"
+    meta = f'★ {i["stars"]} · updated {ago(i["pushed"])}' if i else ("case study" if not repo else "")
+    h = 76 + 18 * len(rows) + 44
     body = (f'<g class="in"><text x="24" y="36" fill="{INK}" font-size="17" font-weight="600" letter-spacing="-.3">{escape(title)}</text>'
-            f'<text x="386" y="36" fill="{ACCENT}" font-size="15" text-anchor="end">↗</text>'
-            f'<text x="24" y="54" fill="{MUTED}" font-size="10.5" font-family="{MONO}">{escape(USER)}/{escape(name)}</text>{lines}'
-            f'{chips(stack, 24, 114)}'
-            f'<text x="386" y="130" fill="{MUTED}" font-size="11" text-anchor="end">{escape(meta)}</text></g>')
-    return card(410, 152, body, f"{title}: {desc}")
+            f'<text x="816" y="36" fill="{ACCENT}" font-size="15" text-anchor="end">↗</text>'
+            f'<text x="24" y="54" fill="{MUTED}" font-size="10.5" font-family="{MONO}">{escape(where)}</text>{text}'
+            f'{chips(stack, 24, h - 38)}'
+            f'<text x="816" y="{h - 22}" fill="{MUTED}" font-size="11" text-anchor="end">{escape(meta)}</text></g>')
+    return card(840, h, body, f"{title}: {line1}")
+
+
+def more_card():
+    body = (f'<g class="in"><text x="24" y="33" fill="{MUTED}" font-size="11">also built</text>'
+            f'{chips(ALSO_BUILT, 110, 17, 12)}<text x="816" y="33" fill="{ACCENT}" font-size="14" text-anchor="end">↗</text></g>')
+    return card(840, 56, body, "Also built: " + ", ".join(ALSO_BUILT))
 
 
 def social_card(label, handle):
     body = (f'<g class="in"><text x="18" y="24" fill="{MUTED}" font-size="10.5">{escape(label)}</text>'
-            f'<text x="18" y="43" fill="{INK}" font-size="13" font-weight="500">{t(handle, 22)}</text>'
-            f'<text x="186" y="38" fill="{ACCENT}" font-size="15" text-anchor="end">↗</text></g>')
-    return card(202, 58, body, f"{label}: {handle}")
+            f'<text x="18" y="43" fill="{INK}" font-size="13" font-weight="500">{t(handle, 40)}</text>'
+            f'<text x="390" y="38" fill="{ACCENT}" font-size="15" text-anchor="end">↗</text></g>')
+    return card(412, 58, body, f"{label}: {handle}")
 
 
 def experience_card():
-    rows = []
-    for k, (when, role, org) in enumerate(EXPERIENCE):
-        y = 64 + k * 34
-        dot = f'<circle cx="31" cy="{y - 4}" r="5" fill="{ACCENT}" class="live"/>' if k == 0 else f'<circle cx="31" cy="{y - 4}" r="4" fill="{PAPER}" stroke="{LINE}" stroke-width="1.6"/>'
-        rows.append(f'<g class="in" style="animation-delay:{k * .06:.2f}s">{dot}'
-                    f'<text x="50" y="{y}" fill="{INK}" font-size="13.5" font-weight="500">{escape(role)}</text>'
-                    f'<text x="50" y="{y + 15}" fill="{MUTED}" font-size="11">{escape(org)}</text>'
-                    f'<text x="420" y="{y}" fill="{MUTED}" font-size="11" text-anchor="end">{escape(when)}</text></g>')
-    line = f'<rect x="30" y="60" width="2" height="{34 * (len(EXPERIENCE) - 1)}" fill="{LINE}"/>'
-    wins = "".join(f'<g class="in" style="animation-delay:{.3 + k * .06:.2f}s"><rect x="470" y="{58 + k * 44}" width="8" height="8" fill="{ACCENT}"/>'
-                   + "".join(f'<text x="490" y="{66 + k * 44 + j * 16}" fill="{INK}" font-size="12.5">{escape(ln)}</text>' for j, ln in enumerate(wrap(w, 40)))
-                   + '</g>' for k, w in enumerate(WINS))
-    h = 64 + 34 * len(EXPERIENCE)
+    role, org, when, bullets = EXPERIENCE
+    left = [f'<circle cx="31" cy="60" r="5" fill="{ACCENT}" class="live"/>',
+            f'<text x="50" y="65" fill="{INK}" font-size="14.5" font-weight="600">{escape(role)}</text>',
+            f'<text x="50" y="82" fill="{MUTED}" font-size="11.5">{escape(org)} · {escape(when)}</text>']
+    y = 108
+    for b in bullets:
+        lines = wrap(b, 56)
+        left.append(f'<rect x="50" y="{y - 7}" width="5" height="5" fill="{ACCENT}"/>')
+        left += [f'<text x="64" y="{y + k * 16}" fill="{INK}" font-size="12">{escape(ln)}</text>' for k, ln in enumerate(lines)]
+        y += 16 * len(lines) + 8
+    right, ry = [], 60
+    for a in ACHIEVEMENTS:
+        lines = wrap(a, 46)
+        right.append(f'<rect x="478" y="{ry - 7}" width="5" height="5" fill="{ACCENT}"/>')
+        right += [f'<text x="492" y="{ry + k * 16}" fill="{INK}" font-size="12">{escape(ln)}</text>' for k, ln in enumerate(lines)]
+        ry += 16 * len(lines) + 10
+    h = max(y, ry) + 10
     body = (f'<text x="24" y="32" fill="{INK}" font-size="14" font-weight="600">experience</text>'
-            f'<text x="470" y="32" fill="{INK}" font-size="14" font-weight="600">wins</text>'
-            f'<rect x="446" y="22" width="1" height="{h - 44}" fill="{LINE}"/>{line}{"".join(rows)}{wins}')
-    return card(840, h, body, "Experience and wins")
+            f'<text x="478" y="32" fill="{INK}" font-size="14" font-weight="600">certifications &amp; achievements</text>'
+            f'<rect x="454" y="22" width="1" height="{h - 44}" fill="{LINE}"/>'
+            f'<g class="in">{"".join(left)}</g><g class="in" style="animation-delay:.15s">{"".join(right)}</g>')
+    return card(840, h, body, f"Experience: {role}, {org}, {when}. " + " ".join(ACHIEVEMENTS))
 
 
 def toolbox_card():
-    rows = "".join(f'<g class="in" style="animation-delay:{k * .08:.2f}s"><text x="24" y="{66 + k * 38}" fill="{MUTED}" font-size="11">{label}</text>'
-                   f'{chips(items, 130, 51 + k * 38, 12)}</g>' for k, (label, items) in enumerate(TOOLBOX))
+    rows = "".join(f'<g class="in" style="animation-delay:{k * .08:.2f}s"><text x="24" y="{66 + k * 38}" fill="{MUTED}" font-size="11">{escape(label)}</text>'
+                   f'{chips(items, 190, 51 + k * 38, 12)}</g>' for k, (label, items) in enumerate(TOOLBOX))
     return card(840, 66 + 38 * len(TOOLBOX) - 8, f'<text x="24" y="32" fill="{INK}" font-size="14" font-weight="600">toolbox</text>{rows}', "Toolbox")
 
 
@@ -614,7 +646,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     if "--sample" in sys.argv:
         w, lines, prof, svcs = sample()
-        info = {n: {"stars": 1, "pushed": "2026-12-20", "lang": ""} for n, *_ in PROJECTS}
+        info = {k: {"stars": 1, "pushed": "2026-12-20"} for k, repo, *_ in PROJECTS if repo}
         posts = [{"title": "Measuring local LLM inference on an 8 GB CPU laptop", "theme": "Local Systems", "date": "2026-12-24", "slug": "a"},
                  {"title": "Why an interrupted submission needs reconciliation before retry", "theme": "Workflow Engineering", "date": "2026-12-24", "slug": "b"},
                  {"title": "Operating a small Linux home lab on an Android phone", "theme": "Self-Hosting", "date": "2026-12-24", "slug": "c"}]
@@ -633,7 +665,8 @@ def main():
         save("ops-graph.svg", graph(prof))
     save("ops-status.svg", status(svcs))
     for p in PROJECTS:
-        save(f"project-{p[0].lower()}.svg", project_card(p, info))
+        save(f"project-{p[0]}.svg", project_card(p, info))
+    save("ops-more.svg", more_card())
     for key, label, handle in SOCIALS:
         save(f"social-{key}.svg", social_card(label, handle))
     save("ops-experience.svg", experience_card())
