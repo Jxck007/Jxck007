@@ -491,19 +491,6 @@ TOOLBOX = [("cloud & delivery", ["AWS", "Linux", "Git", "GitHub Actions", "CI/CD
 ARTICLES_REPO, ARTICLES_PATH = "Jxck007/portfolio-v2", "portfolio-v2/src/content/articles"
 
 
-def repo_info():
-    out = {}
-    for key, repo, *_ in PROJECTS:
-        if not repo:
-            continue
-        try:
-            r = get_json(f"https://api.github.com/repos/{USER}/{repo}")
-            out[key] = {"stars": r["stargazers_count"], "pushed": r["pushed_at"][:10]}
-        except Exception as e:  # noqa: BLE001
-            warn(f"repo {repo}: {e}")
-    return out
-
-
 def articles():
     try:
         items = get_json(f"https://api.github.com/repos/{ARTICLES_REPO}/contents/{ARTICLES_PATH}")
@@ -575,7 +562,7 @@ def preview(key):
             f'<rect x="16.5" y="16.5" width="527" height="263" rx="8" fill="none" stroke="{LINE}"/>')
 
 
-def project_card(p, info=None):
+def project_card(p):
     key, where, name, tagline, helps, stack = p
     img = preview(key)
     top = 312 if img else 24
@@ -718,12 +705,11 @@ def main():
     os.makedirs(out, exist_ok=True)
     if "--sample" in sys.argv:
         w, lines, prof, svcs = sample()
-        info = {k: {"stars": 1, "pushed": "2026-12-20"} for k, repo, *_ in PROJECTS if repo}
         posts = [{"title": "Measuring local LLM inference on an 8 GB CPU laptop", "theme": "Local Systems", "date": "2026-12-24"},
                  {"title": "Why an interrupted submission needs reconciliation before retry", "theme": "Workflow Engineering", "date": "2026-12-24"}]
     else:
         w, lines, prof, svcs = weather(), commits(), profile(), services()
-        info, posts = repo_info(), articles()
+        posts = articles()
     embedded = []
 
     def save(name, svg, font=True):
@@ -741,7 +727,7 @@ def main():
     for key, label, handle in SOCIALS:
         save(f"social-{key}.svg", social_card(label, handle))
     for p in PROJECTS:
-        save(f"project-{p[0]}.svg", project_card(p, info))
+        save(f"project-{p[0]}.svg", project_card(p))
     save("ops-more.svg", more_card())
     save("ops-experience.svg", experience_card())
     save("ops-toolbox.svg", toolbox_card())
@@ -758,7 +744,7 @@ def main():
         save(".nojekyll", "\n", font=False)
     up = sum(1 for s in svcs if s["state"] == "up")
     print(f"weather={w and (w['kind'] + (' day' if w['day'] else ' night'))} commits={len(lines)} "
-          f"profile={'ok' if prof else 'missing'} repos={len(info)} articles={len(posts)} sites={up}/{len(svcs)} font={len(embedded)} files")
+          f"profile={'ok' if prof else 'missing'} articles={len(posts)} sites={up}/{len(svcs)} font={len(embedded)} files")
 
 
 if __name__ == "__main__":
