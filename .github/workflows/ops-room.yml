@@ -32,6 +32,25 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/ops_room.py dist
 
+      # The year picture: night green 3D contributions from
+      # github-profile-3d-contrib (MIT, SATO Yoshiyuki). If it fails,
+      # the banner script's own ops-3d.svg stays in place.
+      - name: Draw the 3D contributions (night green)
+        id: contrib3d
+        continue-on-error: true
+        uses: yoshi389111/github-profile-3d-contrib@v0.9.3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: ${{ github.repository_owner }}
+
+      - name: Use the night green picture as ops-3d.svg
+        if: steps.contrib3d.outcome == 'success'
+        run: |
+          if [ -s profile-3d-contrib/profile-night-green.svg ]; then
+            cp profile-3d-contrib/profile-night-green.svg dist/ops-3d.svg
+            echo "ops-3d.svg = night green"
+          fi
+
       - name: Publish a preview of this pull request to the ops-room-preview branch
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:

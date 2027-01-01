@@ -25,6 +25,6 @@ Open to DevOps, cloud infrastructure, SRE and platform engineering internships
 
 <a href="https://jxcks.dev/articles/"><img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-writing.svg" width="100%" alt="My two latest articles on jxcks.dev"/></a>
 
-<a href="https://jxck007.github.io/Jxck007/"><img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-3d.svg" width="100%" alt="My last year of contributions as a 3D city; opens an interactive version"/></a>
+<a href="https://jxck007.github.io/Jxck007/"><img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-3d.svg" width="100%" alt="My contributions over the last year in 3D"/></a>
 
 </div>
