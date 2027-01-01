@@ -697,7 +697,23 @@ def with_font(svg):
     return re.sub(r"<style>", f"<style>{css}", svg, count=1)
 
 
+def embed_font_in(path):
+    """Build Geist into a picture made elsewhere (the 3D contributions), so
+    phones don't swap in their own font there either."""
+    svg = open(path, encoding="utf-8").read()
+    css = font_css(svg)
+    if not css:
+        return
+    svg = re.sub(r'font-family:\s*"Ubuntu"', 'font-family: GE, "Ubuntu"', svg)
+    open(path, "w", encoding="utf-8").write(re.sub(r"<style>", f"<style>{css}", svg, count=1))
+    print(f"font built into {path}")
+
+
 def main():
+    if sys.argv[1:2] == ["--embed-font"]:
+        for path in sys.argv[2:]:
+            embed_font_in(path)
+        return
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     out = args[0] if args else "dist"
     os.makedirs(out, exist_ok=True)

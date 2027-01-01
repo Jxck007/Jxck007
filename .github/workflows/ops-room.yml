@@ -48,6 +48,7 @@ jobs:
         run: |
           if [ -s profile-3d-contrib/profile-night-green.svg ]; then
             cp profile-3d-contrib/profile-night-green.svg dist/ops-3d.svg
+            python3 scripts/ops_room.py --embed-font dist/ops-3d.svg
             echo "ops-3d.svg = night green"
           fi
 
