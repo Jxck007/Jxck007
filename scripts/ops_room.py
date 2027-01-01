@@ -385,6 +385,86 @@ def graph(prof):
 '''
 
 
+LEVELS = ["#1d2a3d", "#0e7c6b", "#19b394", "#38f2c6", "#ffd166", "#f2a638"]
+
+
+def level(c, top):
+    if c <= 0:
+        return 0
+    return min(5, 1 + int(4 * c / max(top, 1)))
+
+
+def shade(hexcol, f):
+    r, g, b = (int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
+    return f"#{int(r * f):02x}{int(g * f):02x}{int(b * f):02x}"
+
+
+def skyline(prof):
+    """The last 52 weeks as an isometric city: one tower per day."""
+    days = (prof.get("days") or [])[-364:]
+    if not days:
+        return None
+    top = max(c for _, c in days) or 1
+    wx, wy, dx, dy, hmax = 12.4, 2.0, -6.0, 6.0, 84
+    ox, oy = 112, 212
+    cells = []
+    for i, (d, c) in enumerate(days):
+        w, k = divmod(i, 7)
+        cells.append((w * wy + k * dy, w, k, d, c))
+    cells.sort()
+    towers = []
+    f = 0.84
+    for _, w, k, d, c in cells:
+        x0, y0 = ox + w * wx + k * dx, oy + w * wy + k * dy
+        hgt = 2 if c == 0 else 4 + hmax * (c / top) ** 0.5
+        col = LEVELS[level(c, top)]
+        p0 = (x0, y0 - hgt)
+        pw = (x0 + wx * f, y0 + wy * f - hgt)
+        pd = (x0 + dx * f, y0 + dy * f - hgt)
+        pwd = (x0 + (wx + dx) * f, y0 + (wy + dy) * f - hgt)
+
+        def poly(pts):
+            return " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+
+        down = lambda q: (q[0], q[1] + hgt)  # noqa: E731
+        topf = poly([p0, pw, pwd, pd])
+        front = poly([pd, pwd, down(pwd), down(pd)])
+        right = poly([pw, pwd, down(pwd), down(pw)])
+        delay = w * 0.035
+        towers.append(f'<g class="t" style="animation-delay:{delay:.2f}s"><title>{d}: {c}</title>'
+                      f'<polygon points="{front}" fill="{shade(col, .66)}"/><polygon points="{right}" fill="{shade(col, .84)}"/>'
+                      f'<polygon points="{topf}" fill="{col}"/></g>')
+    nw = (len(days) + 6) // 7
+    b0 = (ox - 4, oy - 2)
+    bw_ = (ox + nw * wx + 4, oy + nw * wy - 2)
+    bd = (ox + 7 * dx - 4, oy + 7 * dy + 4)
+    bwd = (bw_[0] + 7 * dx, bw_[1] + 7 * dy + 6)
+    base = (f'<polygon points="{b0[0]:.0f},{b0[1]:.0f} {bw_[0]:.0f},{bw_[1]:.0f} {bwd[0]:.0f},{bwd[1]:.0f} {bd[0]:.0f},{bd[1]:.0f}" fill="#141e30"/>'
+            f'<polygon points="{bd[0]:.0f},{bd[1]:.0f} {bwd[0]:.0f},{bwd[1]:.0f} {bwd[0]:.0f},{bwd[1] + 8:.0f} {bd[0]:.0f},{bd[1] + 8:.0f}" fill="#0e1624"/>')
+    total = sum(c for _, c in days)
+    best_d, best_c = max(days, key=lambda x: x[1])
+    active = sum(1 for _, c in days if c)
+    legend = "".join(f'<rect x="{676 + i * 22}" y="392" width="16" height="10" fill="{c}"/>' for i, c in enumerate(LEVELS))
+    best_label = dt.date.fromisoformat(best_d).strftime("%d %b %Y")
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="420" viewBox="0 0 840 420" font-family="'Courier New',Courier,monospace" role="img" aria-label="The last year of contributions as a 3D city: {total} contributions on {active} days, busiest day {best_label} with {best_c}">
+<style>
+.t{{transform-box:fill-box;transform-origin:50% 100%;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes rise{{from{{transform:scaleY(0);opacity:0}}}}
+.scan{{animation:scan 7s linear infinite}}@keyframes scan{{from{{transform:translateX(-200px)}}to{{transform:translateX(1040px)}}}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
+</style>
+<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#38f2c6" stop-opacity="0"/><stop offset=".5" stop-color="#38f2c6" stop-opacity=".10"/><stop offset="1" stop-color="#38f2c6" stop-opacity="0"/></linearGradient></defs>
+<rect width="840" height="420" rx="10" fill="#0b111c"/><rect x="1" y="1" width="838" height="418" rx="10" fill="none" stroke="#243047"/>
+<text x="24" y="32" fill="#e8eef7" font-size="15" font-weight="bold">my year in 3D</text>
+<text x="24" y="52" fill="#6f7f99" font-size="11">{total} contributions · {active} active days · busiest {best_label} ({best_c})</text>
+{base}<g>{"".join(towers)}</g>
+<rect class="scan" x="0" y="60" width="160" height="340" fill="url(#sg)"/>
+<text x="664" y="401" fill="#6f7f99" font-size="10" text-anchor="end">less</text>{legend}<text x="812" y="401" fill="#6f7f99" font-size="10">more</text>
+<text x="24" y="401" fill="#5c6b85" font-size="10">click to spin it in 3D →</text>
+</svg>
+'''
+
+
 def status(svcs):
     if not svcs:
         return None
@@ -431,6 +511,14 @@ def main():
         save("ops-stats.svg", stats(prof))
         save("ops-graph.svg", graph(prof))
     save("ops-status.svg", status(svcs))
+    if prof:
+        save("ops-3d.svg", skyline(prof))
+        save("data.json", json.dumps({"user": USER, "updated": dt.datetime.now(IST).isoformat(timespec="minutes"),
+                                      "days": prof.get("days", [])[-364:], "levels": LEVELS}))
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, "city.html"), encoding="utf-8") as f:
+            save("index.html", f.read())
+        save(".nojekyll", "\n")
     print(f"weather={w and (w['kind'] + (' day' if w['day'] else ' night'))} commits={len(lines)} "
           f"profile={'ok' if prof else 'missing'} services={[(x['name'], x['state'], x['code']) for x in svcs]}")
 

@@ -67,7 +67,9 @@ DevOps intern at **Embryo One** (Sep–Dec 2026). I learn infrastructure by ship
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-graph.svg" width="100%" alt="Contributions per week for the last year"/>
+<a href="https://jxck007.github.io/Jxck007/"><img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-3d.svg" width="100%" alt="My last year of contributions as a 3D city. Click to open the interactive version."/></a>
+
+<sub>Click the city to spin it in 3D and tap any day.</sub>
 
 <img src="https://leetcard.jacoblin.cool/jxck007?theme=dark&font=Fira+Code&border=0&radius=12" width="420" alt="LeetCode progress"/>
 
