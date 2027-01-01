@@ -302,32 +302,25 @@ def room(w, lines, prof, svcs=None):
     night = bool(w) and not w["day"]
     ha = math.radians((now.hour % 12 + now.minute / 60) * 30 - 90)
     ma = math.radians(now.minute * 6 - 90)
-    week_total = sum(c for _, c in week)
     svcs = svcs or []
-    sites = f'{sum(1 for s in svcs if s["state"] == "up")}/{len(svcs)} up' if svcs else "-"
-    board = [("commits", week_total), ("streak", f'{prof.get("streak", "-")}d'), ("live sites", sites)]
     now_repo = lines[0][0] if lines[0][0] != "profile" else "-"
     year = prof.get("year") or 0
     stage = 0 if year < 100 else 1 if year < 400 else 2 if year < 900 else 3
     stem = [16, 30, 46, 62][stage]
     leaves = "".join(f'<rect x="{74 - k}" y="{278 - stem + 4 + k * 14}" width="14" height="8" fill="{LEVELS[5 - (k % 2)]}"/>'
                      f'<rect x="92" y="{278 - stem + 10 + k * 14}" width="{14 + k}" height="8" fill="{LEVELS[4 + (k % 2)]}"/>' for k in range(stage + 1))
-    board_rows = "".join(f'<text x="672" y="{50 + i * 14}" fill="{MUTED}" font-size="11">{k}</text>'
-                         f'<text x="796" y="{50 + i * 14}" fill="{INK}" font-size="11" font-weight="600" text-anchor="end">{escape(str(v))}</text>'
-                         for i, (k, v) in enumerate(board))
     lamp_glow = f'<polygon points="274,178 246,246 316,246 290,178" fill="{ACCENT}" opacity=".09"/>' if night else ""
-    updated = now.strftime("%d %b %H:%M IST")
     css = (f"{MOTION}.scroll{{animation:scroll {dur}s linear infinite}}@keyframes scroll{{to{{transform:translateY(-{shift}px)}}}}"
            ".rain{animation:rain 1.4s linear infinite}@keyframes rain{from{transform:translateY(-20px)}to{transform:translateY(28px)}}"
            ".drift{animation:drift 18s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(12px)}}"
            ".flash{opacity:0;animation:flash 6s infinite}@keyframes flash{0%,90%,100%{opacity:0}92%{opacity:.4}}")
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="380" viewBox="0 0 840 380" shape-rendering="crispEdges" font-family="{SANS}" role="img" aria-label="Jack's ops room: {sky_label}, latest public commits, this week on the board">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="324" viewBox="0 0 840 324" shape-rendering="crispEdges" font-family="{SANS}" role="img" aria-label="Jegadeesh Nandakumar, DevOps and Cloud Infrastructure. The window shows live Chennai weather ({sky_label}) and the monitor shows my latest public commits.">
 <style>{css}</style>
-<rect width="840" height="380" fill="{PAPER}"/>{dots(840, 300)}
-<rect y="300" width="840" height="80" fill="{DEEP}"/><rect y="300" width="840" height="2" fill="{LINE}"/>
+<rect width="840" height="324" fill="{PAPER}"/>{dots(840, 300)}
+<rect y="300" width="840" height="24" fill="{DEEP}"/><rect y="300" width="840" height="2" fill="{LINE}"/>
 <g class="in"><text x="420" y="42" fill="{INK}" font-size="30" font-weight="600" letter-spacing="-1" text-anchor="middle" shape-rendering="auto">Jegadeesh Nandakumar</text>
 <text x="420" y="64" fill="{ACCENT}" font-size="15" text-anchor="middle" letter-spacing=".4">DevOps &amp; Cloud Infrastructure</text></g>
-<g class="in" style="animation-delay:.1s"><text x="131" y="62" fill="{MUTED}" font-size="12" text-anchor="middle">{sky_label}</text>
+<g class="in" style="animation-delay:.1s">
 <rect x="36" y="70" width="190" height="150" fill="{LINE}"/><clipPath id="win"><rect x="44" y="78" width="174" height="134"/></clipPath>
 <g clip-path="url(#win)">{sky_svg}</g><rect x="129" y="78" width="4" height="134" fill="{LINE}"/><rect x="28" y="220" width="206" height="8" fill="{MID}"/></g>
 <g class="in" style="animation-delay:.2s" transform="rotate(-4 266 121)"><rect x="240" y="98" width="52" height="46" fill="{ACCENT}"/>
@@ -346,14 +339,12 @@ def room(w, lines, prof, svcs=None):
 <g class="in" style="animation-delay:.3s"><circle cx="620" cy="70" r="16" fill="{RAISED}" stroke="{LINE}" stroke-width="2" shape-rendering="auto"/>
 <line x1="620" y1="70" x2="{620 + 8 * math.cos(ha):.1f}" y2="{70 + 8 * math.sin(ha):.1f}" stroke="{INK}" stroke-width="2.5" stroke-linecap="round" shape-rendering="auto"/>
 <line x1="620" y1="70" x2="{620 + 12 * math.cos(ma):.1f}" y2="{70 + 12 * math.sin(ma):.1f}" stroke="{ACCENT}" stroke-width="1.6" stroke-linecap="round" shape-rendering="auto"/>
-<rect x="660" y="18" width="148" height="68" rx="6" fill="{RAISED}" stroke="{LINE}" shape-rendering="auto"/>
-<text x="672" y="34" fill="{MUTED}" font-size="10" letter-spacing=".5">this week</text>{board_rows}</g>
+</g>
 <g class="in" style="animation-delay:.35s"><rect x="660" y="94" width="120" height="206" fill="{RAISED}" stroke="{LINE}" stroke-width="2"/>{"".join(rack)}
-<text x="720" y="318" fill="{MUTED}" font-size="10" text-anchor="middle">commits, last 7 days</text></g>
+</g>
 <g class="in" style="animation-delay:.4s"><rect x="70" y="282" width="40" height="18" fill="{LINE}"/><rect x="66" y="278" width="48" height="6" fill="{MID}"/>
 <rect x="88" y="{278 - stem}" width="4" height="{stem}" fill="{MUTED}"/>{leaves}
-<text x="90" y="318" fill="{MUTED}" font-size="10" text-anchor="middle">grows with {year} contributions</text></g>
-<text x="828" y="370" fill="{LINE}" font-size="9" text-anchor="end">updated {updated}</text>
+</g>
 </svg>
 '''
 
@@ -424,14 +415,13 @@ def skyline(prof):
             f'<polygon points="{poly([bd, bwd, (bwd[0], bwd[1] + 8), (bd[0], bd[1] + 8)])}" fill="{DEEP}"/>')
     total = sum(c for _, c in days)
     best_d, best_c = max(days, key=lambda x: x[1])
-    active = sum(1 for _, c in days if c)
     best_label = dt.date.fromisoformat(best_d).strftime("%d %b %Y")
     legend = "".join(f'<rect x="{676 + i * 22}" y="392" width="16" height="10" rx="2" fill="{c}"/>' for i, c in enumerate(LEVELS))
     body = (f'<g class="in"><text x="24" y="40" fill="{INK}" font-size="24" font-weight="600" letter-spacing="-.6">my year in 3D</text>'
-            f'<text x="24" y="66" fill="{MUTED}" font-size="15">{total} contributions · {active} active days · busiest {best_label} ({best_c})</text></g>'
+            '</g>'
             f'{base}<g>{"".join(towers)}</g>'
             f'<text x="664" y="401" fill="{MUTED}" font-size="10" text-anchor="end">less</text>{legend}<text x="812" y="401" fill="{MUTED}" font-size="10">more</text>'
-            f'<text x="24" y="401" fill="{MUTED}" font-size="10">open to spin it in 3D <tspan fill="{ACCENT}">→</tspan></text>')
+            f'<text x="816" y="40" fill="{ACCENT}" font-size="20" text-anchor="end">↗</text>')
     css = f".t{{transform-box:fill-box;transform-origin:50% 100%;animation:rise .9s {EASE} both}}@keyframes rise{{from{{transform:scaleY(0);opacity:0}}}}"
     return card(840, 420, body, f"The last year as a 3D city: {total} contributions, busiest day {best_label}", css)
 
@@ -467,20 +457,22 @@ def status(svcs):
 # Content follows the DevOps resume; edit here and the Action redraws hourly.
 CW = 560
 PROJECTS = [
-    ("devsecops", "ai-studio-devsecops-assignment", "DevSecOps & Reliability Lab", "−67%", "API p95 in paired k6 tests",
-     "AI-assisted 13-service Docker Compose testbed with Nginx, Prometheus/Grafana and Alertmanager, behind six CI security and quality gates.",
+    ("devsecops", "github.com/Jxck007/ai-studio-devsecops-assignment", "DevSecOps & Reliability Lab",
+     "A production-style lab for reliability and security testing.",
+     "Thirteen services in Docker Compose with Nginx, Prometheus, Grafana and Alertmanager. Every change goes through security and quality checks in GitHub Actions.",
      ["Docker Compose", "GitHub Actions", "k6", "Trivy"]),
-    ("igris", None, "IGRIS Cinema", "1.83 s", "SSH median recovery",
-     "Private ARM64 Android server with Termux, runit and Tailscale; monitors 11 services and exposes nine web interfaces without SSH tunnels.",
+    ("igris", "jxcks.dev/work/igris-cinema", "IGRIS Cinema",
+     "A private home server running on an Android phone.",
+     "Runs a media library and 11 supervised services with Termux and runit, and stays reachable from anywhere over Tailscale.",
      ["ARM64", "Termux", "runit", "Tailscale"]),
-    ("portfolio", "portfolio-v2", "Portfolio Cloud Delivery", "17/17", "sitemap URLs return 200",
-     "GitHub Actions for build, lint, tests and security scans; Cloudflare Pages production deploys, HTTPS, headers and caching for jxcks.dev.",
+    ("portfolio", "github.com/Jxck007/portfolio-v2", "Portfolio Cloud Delivery",
+     "The build and deploy pipeline behind jxcks.dev.",
+     "GitHub Actions builds, tests and scans every change. Cloudflare Pages deploys the main branch with HTTPS, security headers and caching.",
      ["Cloudflare Pages", "GitHub Actions"]),
 ]
 ALSO_BUILT = ["BillEase", "Forge Resume", "Mystery Box", "JLPT Seat Watcher"]
 SOCIALS = [("portfolio", "portfolio", "jxcks.dev"), ("linkedin", "linkedin", "jegadeesh-nandakumar"),
            ("github", "github", "Jxck007"), ("email", "email", "jdnk007@gmail.com")]
-IMPACT = [("3 mo", "DevOps internship"), ("62–67%", "lower API p95 (k6)"), ("11", "services monitored"), ("17/17", "URLs return HTTP 200")]
 EXPERIENCE = ("DevOps Intern", "ISMO Bio-Photonics (Embryo One)", "Sep 2026 – Dec 2026", [
     "Supported production cloud infrastructure and GitHub Actions CI/CD, including PR preview deployments with isolated databases.",
     "Monitored metrics and logs with Grafana, Prometheus, Loki and Grafana Alloy.",
@@ -571,31 +563,31 @@ def title(text, y=40, size=15):
     return f'<text x="24" y="{y}" fill="{MUTED}" font-size="{size}" letter-spacing=".2">{escape(text)}</text>'
 
 
-def impact_card():
-    cells = []
-    for i, (big, small) in enumerate(IMPACT):
-        x, y = 24 + (i % 2) * 268, 58 + (i // 2) * 86
-        cells.append(f'<g class="in" style="animation-delay:{i * .06:.2f}s"><text x="{x}" y="{y}" fill="{ACCENT if i == 1 else INK}" font-size="34" font-weight="600" letter-spacing="-1">{escape(big)}</text>'
-                     f'<text x="{x}" y="{y + 26}" fill="{MUTED}" font-size="15">{escape(small)}</text></g>')
-    return card(CW, 208, f'<rect x="280" y="24" width="1" height="160" fill="{LINE}"/><rect x="24" y="103" width="512" height="1" fill="{LINE}"/>{"".join(cells)}',
-                "Resume highlights: " + "; ".join(f"{a} {b}" for a, b in IMPACT))
+def preview(key):
+    here = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(here, "..", "assets", "previews", f"{key}.jpg")
+    if not os.path.exists(path):
+        return ""
+    import base64
+    data = base64.b64encode(open(path, "rb").read()).decode()
+    return (f'<clipPath id="pv"><rect x="16" y="16" width="528" height="264" rx="8"/></clipPath>'
+            f'<image href="data:image/jpeg;base64,{data}" x="16" y="16" width="528" height="264" preserveAspectRatio="xMidYMin slice" clip-path="url(#pv)"/>'
+            f'<rect x="16.5" y="16.5" width="527" height="263" rx="8" fill="none" stroke="{LINE}"/>')
 
 
-def project_card(p, info):
-    key, repo, name, metric, metric_label, line, stack = p
-    i = info.get(key)
-    lines = wrap(line, 62)
-    desc = "".join(f'<text x="24" y="{150 + k * 22}" fill="{MUTED}" font-size="15">{escape(ln)}</text>' for k, ln in enumerate(lines))
-    cy = 150 + 22 * len(lines) + 6
-    pills, bottom = chips(stack, 24, cy)
-    meta = f'★ {i["stars"]} · updated {ago(i["pushed"])}' if i else "case study on jxcks.dev"
-    h = bottom + 42
-    body = (f'<g class="in"><text x="24" y="42" fill="{INK}" font-size="22" font-weight="600" letter-spacing="-.5">{escape(name)}</text>'
-            f'<text x="536" y="42" fill="{ACCENT}" font-size="20" text-anchor="end">↗</text>'
-            f'<text x="24" y="90" fill="{ACCENT}" font-size="34" font-weight="600" letter-spacing="-1">{escape(metric)}</text>'
-            f'<text x="24" y="114" fill="{INK}" font-size="15">{escape(metric_label)}</text>'
-            f'{desc}{pills}<text x="24" y="{h - 18}" fill="{MUTED}" font-size="13">{escape(meta)}</text></g>')
-    return card(CW, h, body, f"{name}: {metric} {metric_label}. {line}")
+def project_card(p, info=None):
+    key, where, name, tagline, helps, stack = p
+    img = preview(key)
+    top = 312 if img else 24
+    lines = wrap(helps, 62)
+    text = "".join(f'<text x="24" y="{top + 76 + k * 22}" fill="{MUTED}" font-size="15">{escape(ln)}</text>' for k, ln in enumerate(lines))
+    pills, bottom = chips(stack, 24, top + 76 + 22 * len(lines) + 2)
+    h = bottom + 44
+    body = (f'{img}<g class="in"><text x="24" y="{top + 18}" fill="{INK}" font-size="22" font-weight="600" letter-spacing="-.5">{escape(name)}</text>'
+            f'<text x="536" y="{top + 18}" fill="{ACCENT}" font-size="20" text-anchor="end">↗</text>'
+            f'<text x="24" y="{top + 44}" fill="{INK}" font-size="16">{escape(tagline)}</text>{text}{pills}'
+            f'<text x="24" y="{h - 18}" fill="{MUTED}" font-size="13">{escape(where)}</text></g>')
+    return card(CW, h, body, f"{name}. {tagline} {helps}")
 
 
 def more_card():
@@ -663,48 +655,60 @@ def writing_card(posts):
 # ---------------- font ----------------
 # The hourly run passes OPS_FONT (Geist, SIL Open Font License). Each picture gets
 # a tiny subset of it, so every phone shows the same type instead of its own font.
+def _face(path, family, weights, chars):
+    import base64
+    import io
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib import instancer
+    faces = []
+    for wght, lo, hi in weights:
+        font = TTFont(path)
+        if "fvar" in font:
+            font = instancer.instantiateVariableFont(font, {"wght": wght})
+        opts = subset.Options()
+        opts.flavor = "woff2"
+        opts.layout_features = ["kern", "liga", "calt"]
+        sub = subset.Subsetter(opts)
+        sub.populate(text="".join(chars))
+        sub.subset(font)
+        buf = io.BytesIO()
+        font.save(buf)
+        faces.append(f"@font-face{{font-family:{family};font-weight:{lo} {hi};"
+                     f"src:url(data:font/woff2;base64,{base64.b64encode(buf.getvalue()).decode()}) format('woff2')}}")
+    return "".join(faces)
+
+
 def font_css(svg):
-    path = os.environ.get("OPS_FONT")
-    if not path or not os.path.exists(path):
+    """Subsets of Geist (SIL Open Font License, see assets/fonts/OFL.txt) built into
+    each picture, so every device shows the same type instead of its own font."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    sans = os.environ.get("OPS_FONT") or os.path.join(here, "..", "assets", "fonts", "Geist.ttf")
+    mono = os.path.join(here, "..", "assets", "fonts", "GeistMono.ttf")
+    if not os.path.exists(sans):
         return None
     try:
-        import base64
         import html
-        import io
-        from fontTools import subset
-        from fontTools.ttLib import TTFont
-        from fontTools.varLib import instancer
+        import fontTools  # noqa: F401
     except Exception:  # noqa: BLE001
+        warn("fontTools missing; pictures use the system font")
         return None
     chars = set(html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<style>.*?</style>", "", svg, flags=re.S)))) | set("0123456789")
-    faces = []
-    for wght in (400, 600):
-        try:
-            font = TTFont(path)
-            if "fvar" in font:
-                font = instancer.instantiateVariableFont(font, {"wght": wght})
-            opts = subset.Options()
-            opts.flavor = "woff2"
-            opts.layout_features = ["kern", "liga"]
-            sub = subset.Subsetter(opts)
-            sub.populate(text="".join(chars))
-            sub.subset(font)
-            buf = io.BytesIO()
-            font.flavor = "woff2"
-            font.save(buf)
-            faces.append(f"@font-face{{font-family:GE;font-weight:{wght - 100} {wght + 299 if wght == 600 else wght + 99};"
-                         f"src:url(data:font/woff2;base64,{base64.b64encode(buf.getvalue()).decode()}) format('woff2')}}")
-        except Exception as e:  # noqa: BLE001
-            warn(f"font: {e}")
-            return None
-    return "".join(faces)
+    try:
+        css = _face(sans, "GE", [(400, 100, 499), (600, 500, 900)], chars)
+        if "Geist Mono" in svg and os.path.exists(mono):
+            css += _face(mono, "GM", [(400, 100, 900)], chars)
+        return css
+    except Exception as e:  # noqa: BLE001
+        warn(f"font: {e}")
+        return None
 
 
 def with_font(svg):
     css = font_css(svg)
     if not css:
         return svg
-    svg = svg.replace('font-family="Geist,', 'font-family="GE,Geist,')
+    svg = svg.replace("Geist,Inter,", "GE,Geist,Inter,").replace("'Geist Mono',", "GM,'Geist Mono',")
     return re.sub(r"<style>", f"<style>{css}", svg, count=1)
 
 
@@ -734,7 +738,6 @@ def main():
             f.write(svg)
 
     save("ops-room.svg", room(w, lines, prof, svcs))
-    save("ops-impact.svg", impact_card())
     for key, label, handle in SOCIALS:
         save(f"social-{key}.svg", social_card(label, handle))
     for p in PROJECTS:

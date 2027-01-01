@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/ops_room.py", ".github/workflows/ops-room.yml"]
+    paths: ["scripts/**", "assets/**", ".github/workflows/ops-room.yml"]
   pull_request:
-    paths: ["scripts/ops_room.py", ".github/workflows/ops-room.yml"]
+    paths: ["scripts/**", "assets/**", ".github/workflows/ops-room.yml"]
 
 permissions:
   contents: write
@@ -24,24 +24,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Get the Geist font (SIL Open Font License) to build into the pictures
-        continue-on-error: true
-        run: |
-          python3 -m pip install --quiet fonttools brotli
-          curl -sSfL -o /tmp/geist.woff2 https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.0/files/geist-latin-wght-normal.woff2
+      - name: Install the font tools
+        run: python3 -m pip install --quiet fonttools brotli
 
       - name: Draw the pictures
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OPS_FONT: /tmp/geist.woff2
         run: python3 scripts/ops_room.py dist
 
-      - name: Keep the pictures for review (pull requests)
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ops-room
-          path: dist
+      - name: Publish a preview of this pull request to the ops-room-preview branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          git init -q -b ops-room-preview
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Preview for PR ${{ github.event.pull_request.number }}"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ops-room-preview
 
       - name: Publish to the ops-room branch
         if: github.event_name != 'pull_request'
