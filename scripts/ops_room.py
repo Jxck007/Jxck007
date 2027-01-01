@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the live "ops room" banner and a stats strip for the profile README.
+"""Draw the profile README pictures in one design system (the jxcks.dev theme).
 
 Writes <out>/ops-room.svg, ops-stats.svg, ops-graph.svg and ops-status.svg.
 Standard library only.
@@ -182,167 +182,188 @@ def sample():
     )
 
 
-# ---------------- drawing ----------------
+# ---------------- design system ----------------
+# Tokens from jxcks.dev (dark theme): one palette, one type, one motion.
+PAPER, RAISED, LINE, INK, MUTED = "#151517", "#222125", "#423C40", "#F4F0EA", "#BDB4B2"
+ACCENT, ACCENT_SOFT = "#FF9B77", "#FFB091"
+DEEP, MID = "#1c1b1e", "#2b2a2e"
+SANS = "Geist,Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+MONO = "'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+EASE = "cubic-bezier(.22,1,.36,1)"
+
+
+def mix(a, b, f):
+    pa = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    pb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * f):02x}" for x, y in zip(pa, pb))
+
+
+# One coral ramp for every "how much" in the system (rack, city, legend, plant).
+LEVELS = [RAISED] + [mix(RAISED, ACCENT, f) for f in (.3, .5, .7, .86, 1.0)]
+
+# Motion: everything enters once with the same ease; only live things keep moving
+# (weather, the commit log, the cursor, status dots), slowly.
+MOTION = (f".in{{animation:in .9s {EASE} both}}@keyframes in{{from{{opacity:0;transform:translateY(6px)}}}}"
+          "@keyframes blink{50%{opacity:.2}}.cur{animation:blink 1.1s steps(1) infinite}"
+          "@keyframes breathe{50%{opacity:.45}}.live{animation:breathe 2.8s ease-in-out infinite}"
+          "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
+CURSOR = "\u2588"
+
+
+def dots(w, h, pid="g"):
+    return (f'<defs><pattern id="{pid}" width="16" height="16" patternUnits="userSpaceOnUse">'
+            f'<circle cx="8" cy="8" r=".9" fill="#B7A7AA" opacity=".16"/></pattern></defs>'
+            f'<rect width="{w}" height="{h}" fill="url(#{pid})"/>')
+
+
+def card(w, h, body, label, extra_css=""):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{SANS}" role="img" aria-label="{label}">'
+            f'<style>{MOTION}{extra_css}</style>'
+            f'<rect width="{w}" height="{h}" rx="12" fill="{PAPER}"/>{dots(w, h)}'
+            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12" fill="none" stroke="{LINE}"/>{body}</svg>\n')
+
 
 def t(s, n):
     s = s if len(s) <= n else s[: n - 1] + "…"
     return escape(s)
 
 
+def level(c, top):
+    if c <= 0:
+        return 0
+    return min(5, 1 + int(4 * c / max(top, 1)))
+
+
+def shade(hexcol, f):
+    return mix("#000000", hexcol, f)
+
+
+# ---------------- ops room ----------------
+
 def sky(w):
     if w is None:
         w = {"kind": "clear", "label": "weather offline", "temp": None, "day": True}
-    day = w["day"]
-    top, bot = ("#6fb7ff", "#bfe3ff") if day else ("#0d1a33", "#24385e")
-    if w["kind"] in ("rain", "storm", "fog", "cloudy"):
-        top, bot = ("#7f93ad", "#aebbd0") if day else ("#1b2638", "#2e3c55")
+    day, kind = w["day"], w["kind"]
+    if day:
+        top, bot = ("#8f8587", "#BDB4B2") if kind == "clear" else ("#5f5759", "#7d7476")
+    else:
+        top, bot = ("#121114", "#24222a") if kind == "clear" else ("#19181c", "#2a282e")
     g = [f'<rect x="44" y="78" width="174" height="102" fill="{top}"/>',
-         f'<rect x="44" y="140" width="174" height="40" fill="{bot}" opacity=".6"/>',
-         '<rect x="44" y="180" width="174" height="32" fill="#1f4a6b"/>',
-         '<g fill="#2d6a8f"><rect x="52" y="190" width="30" height="2"/><rect x="100" y="198" width="40" height="2"/><rect x="150" y="192" width="26" height="2"/></g>']
-    if w["kind"] == "clear":
+         f'<rect x="44" y="140" width="174" height="40" fill="{bot}" opacity=".7"/>',
+         f'<rect x="44" y="180" width="174" height="32" fill="{MID}"/>',
+         f'<g fill="{LINE}"><rect x="52" y="190" width="30" height="2"/><rect x="100" y="198" width="40" height="2"/><rect x="150" y="192" width="26" height="2"/></g>']
+    if kind == "clear":
         if day:
-            g.append('<g class="pulse"><rect x="66" y="92" width="24" height="24" fill="#ffd84d"/><rect x="62" y="98" width="32" height="12" fill="#ffd84d"/></g>')
+            g.append(f'<rect x="66" y="92" width="24" height="24" fill="{ACCENT}"/><rect x="62" y="98" width="32" height="12" fill="{ACCENT}"/>')
         else:
-            g.append('<rect x="70" y="92" width="20" height="20" fill="#f3f0d8"/><rect x="78" y="92" width="12" height="12" fill="' + top + '"/>')
-            for i, (x, y) in enumerate([(110, 96), (150, 110), (170, 90), (128, 124), (60, 130), (196, 118)]):
-                g.append(f'<rect x="{x}" y="{y}" width="3" height="3" fill="#fff" class="tw{i % 3}"/>')
-    if w["kind"] in ("cloudy", "rain", "storm"):
-        g.append('<g class="drift" fill="#d7dee8" opacity=".9"><rect x="56" y="96" width="50" height="12"/><rect x="66" y="88" width="28" height="8"/><rect x="132" y="108" width="58" height="12"/><rect x="144" y="100" width="30" height="8"/></g>')
-    if w["kind"] in ("rain", "storm"):
+            g.append(f'<rect x="70" y="92" width="20" height="20" fill="{INK}"/><rect x="78" y="92" width="12" height="12" fill="{top}"/>')
+            for x, y in [(110, 96), (150, 110), (170, 90), (128, 124), (60, 130), (196, 118)]:
+                g.append(f'<rect x="{x}" y="{y}" width="2" height="2" fill="{INK}" opacity=".7"/>')
+    cloud = INK if day else LINE
+    if kind in ("cloudy", "rain", "storm"):
+        g.append(f'<g class="drift" fill="{cloud}" opacity=".85"><rect x="56" y="96" width="50" height="12"/><rect x="66" y="88" width="28" height="8"/>'
+                 '<rect x="132" y="108" width="58" height="12"/><rect x="144" y="100" width="30" height="8"/></g>')
+    if kind in ("rain", "storm"):
         drops = "".join(f'<rect x="{x}" y="{y}" width="2" height="8"/>' for x, y in
                         [(58, 118), (76, 140), (94, 112), (112, 150), (130, 126), (148, 144), (166, 120), (184, 152), (70, 164), (122, 170), (200, 134)])
-        g.append(f'<g fill="#9fd3ff" class="rain">{drops}</g>')
-    if w["kind"] == "storm":
-        g.append('<rect x="44" y="78" width="174" height="134" fill="#fff" class="flash"/>')
-    if w["kind"] == "fog":
-        g.append('<g fill="#e3e8ef" opacity=".55" class="drift"><rect x="44" y="120" width="174" height="10"/><rect x="44" y="146" width="174" height="12"/><rect x="44" y="168" width="174" height="8"/></g>')
-    # lighthouse
-    g.append('<rect x="186" y="132" width="12" height="48" fill="#d9d2c2"/><rect x="186" y="146" width="12" height="6" fill="#b5423a"/>'
-             '<rect x="186" y="162" width="12" height="6" fill="#b5423a"/><rect x="183" y="126" width="18" height="8" fill="#3b3b3b"/>'
-             '<rect x="172" y="128" width="10" height="4" fill="#ffe27a" class="beam"/>')
+        g.append(f'<g fill="{INK}" opacity=".55" class="rain">{drops}</g>')
+    if kind == "storm":
+        g.append(f'<rect x="44" y="78" width="174" height="134" fill="{INK}" class="flash"/>')
+    if kind == "fog":
+        g.append(f'<g fill="{INK}" opacity=".35" class="drift"><rect x="44" y="120" width="174" height="10"/><rect x="44" y="146" width="174" height="12"/><rect x="44" y="168" width="174" height="8"/></g>')
+    g.append(f'<rect x="186" y="132" width="12" height="48" fill="{INK}"/><rect x="186" y="146" width="12" height="6" fill="{ACCENT}"/>'
+             f'<rect x="186" y="162" width="12" height="6" fill="{ACCENT}"/><rect x="183" y="126" width="18" height="8" fill="{LINE}"/>'
+             f'<rect x="174" y="128" width="8" height="4" fill="{ACCENT_SOFT}" opacity="{".5" if day else ".9"}"/>')
     temp = f'{w["temp"]}°C · ' if w.get("temp") is not None else ""
-    label = f"{CITY.upper()} · {temp}{w['label']}"
-    return "".join(g), escape(label)
+    return "".join(g), escape(f"{CITY} · {temp}{w['label']}")
 
 
 def room(w, lines, prof):
     sky_svg, sky_label = sky(w)
+    prof = prof or {}
     if not lines:
         lines = [("profile", "no public commits yet")]
-    log = "".join(f'<text x="320" y="{128 + 18 * i}"><tspan fill="#5ed1ff">{t(r, 16)}</tspan> {t(m, 38 - min(len(r), 16))}</text>'
+    log = "".join(f'<text x="320" y="{128 + 18 * i}"><tspan fill="{ACCENT}">{t(r, 16)}</tspan> {t(m, 38 - min(len(r), 16))}</text>'
                   for i, (r, m) in enumerate(lines + lines))
-    dur = max(6, 3 * len(lines))
-    shift = 18 * len(lines)
-    week = (prof or {}).get("week") or []
+    dur, shift = max(8, 4 * len(lines)), 18 * len(lines)
+    week = prof.get("week") or []
+    top = max([c for _, c in week] + [1])
     rack = []
     for i in range(7):
         y = 108 + i * 26
-        rack.append(f'<rect x="672" y="{y}" width="96" height="20" fill="#0c111b"/><rect x="744" y="{y + 8}" width="18" height="4" fill="#2b364d"/>')
+        rack.append(f'<rect x="672" y="{y}" width="96" height="20" fill="{PAPER}"/><rect x="744" y="{y + 8}" width="18" height="4" fill="{LINE}"/>')
         if i < len(week):
             date, c = week[i]
-            day = dt.date.fromisoformat(date).strftime("%a")[0]
-            rack.append(f'<text x="662" y="{y + 14}" fill="#56627a" font-size="10" text-anchor="end">{day}</text>')
+            rack.append(f'<text x="662" y="{y + 14}" fill="{MUTED}" font-size="10" text-anchor="end">{dt.date.fromisoformat(date).strftime("%a")[0]}</text>')
             for j in range(min(c, 8)):
-                col = "#38f2c6" if c < 8 else "#f2a638"
-                rack.append(f'<rect x="{678 + j * 8}" y="{y + 7}" width="5" height="6" fill="{col}" class="b{(i + j) % 3}"/>')
-    prof = prof or {}
+                rack.append(f'<rect x="{678 + j * 8}" y="{y + 7}" width="5" height="6" fill="{LEVELS[max(2, level(c, top))]}"/>')
     now = dt.datetime.now(IST)
     night = bool(w) and not w["day"]
-    # wall clock (IST at draw time)
     ha = math.radians((now.hour % 12 + now.minute / 60) * 30 - 90)
     ma = math.radians(now.minute * 6 - 90)
-    extras = [
-        '<circle cx="620" cy="66" r="17" fill="#e9e4d6" stroke="#39445c" stroke-width="3" shape-rendering="auto"/>',
-        f'<line x1="620" y1="66" x2="{620 + 8 * math.cos(ha):.1f}" y2="{66 + 8 * math.sin(ha):.1f}" stroke="#1b1f2a" stroke-width="3" stroke-linecap="round" shape-rendering="auto"/>',
-        f'<line x1="620" y1="66" x2="{620 + 13 * math.cos(ma):.1f}" y2="{66 + 13 * math.sin(ma):.1f}" stroke="#b5423a" stroke-width="2" stroke-linecap="round" shape-rendering="auto"/>',
-    ]
-    # whiteboard: this week
     week_total = sum(c for _, c in week)
-    board = [("THIS WEEK", ""), ("commits", week_total), ("streak", f'{prof.get("streak", "-")}d'), ("this year", prof.get("year", "-"))]
-    extras.append('<rect x="658" y="14" width="150" height="72" fill="#eef1f4" stroke="#8793a6" stroke-width="3"/>')
-    for i, (k, v) in enumerate(board):
-        y = 30 + i * 16
-        if i == 0:
-            extras.append(f'<text x="668" y="{y}" fill="#b5423a" font-size="11" font-weight="bold">{k}</text>')
-        else:
-            extras.append(f'<text x="668" y="{y}" fill="#2a3142" font-size="11">{k}</text><text x="798" y="{y}" fill="#1f6feb" font-size="11" font-weight="bold" text-anchor="end">{escape(str(v))}</text>')
-    # sticky note: repo of the latest public commit
-    now_repo = lines[0][0] if lines and lines[0][0] != "profile" else "-"
-    extras.append('<rect x="240" y="98" width="52" height="46" fill="#ffe27a" transform="rotate(-4 266 121)"/>'
-                  f'<text x="246" y="114" fill="#6b4e00" font-size="9" font-weight="bold" transform="rotate(-4 266 121)">NOW:</text>'
-                  f'<text x="246" y="127" fill="#3b2b00" font-size="8" transform="rotate(-4 266 121)">{t(now_repo[:9], 10)}</text>'
-                  f'<text x="246" y="137" fill="#3b2b00" font-size="8" transform="rotate(-4 266 121)">{t(now_repo[9:18], 10)}</text>')
-    # desk lamp, lit at night
-    if night:
-        extras.append('<polygon points="274,178 246,246 316,246 290,178" fill="#ffe9a8" opacity=".18"/>')
-    extras.append('<rect x="279" y="236" width="14" height="10" fill="#39445c"/><rect x="284" y="188" width="4" height="48" fill="#39445c"/>'
-                  f'<rect x="272" y="172" width="28" height="10" fill="{"#ffd84d" if night else "#8793a6"}"/>')
-    # plant that grows with this year's contributions
+    board = [("commits", week_total), ("streak", f'{prof.get("streak", "-")}d'), ("this year", prof.get("year", "-"))]
+    now_repo = lines[0][0] if lines[0][0] != "profile" else "-"
     year = prof.get("year") or 0
     stage = 0 if year < 100 else 1 if year < 400 else 2 if year < 900 else 3
-    extras.append('<rect x="70" y="282" width="40" height="22" fill="#a0522d"/><rect x="66" y="278" width="48" height="6" fill="#8b4513"/>')
     stem = [16, 30, 46, 62][stage]
-    extras.append(f'<rect x="88" y="{278 - stem}" width="4" height="{stem}" fill="#2f8f46"/>')
-    for k in range(stage + 1):
-        y = 278 - stem + 4 + k * 14
-        extras.append(f'<rect x="{74 - k}" y="{y}" width="14" height="8" fill="#3fbf5f" class="sway"/><rect x="{92}" y="{y + 6}" width="{14 + k}" height="8" fill="#35a852" class="sway"/>')
-    extras.append(f'<text x="90" y="318" fill="#6f7f99" font-size="10" text-anchor="middle">grows with {year} commits</text>')
+    leaves = "".join(f'<rect x="{74 - k}" y="{278 - stem + 4 + k * 14}" width="14" height="8" fill="{LEVELS[5 - (k % 2)]}"/>'
+                     f'<rect x="92" y="{278 - stem + 10 + k * 14}" width="{14 + k}" height="8" fill="{LEVELS[4 + (k % 2)]}"/>' for k in range(stage + 1))
+    board_rows = "".join(f'<text x="672" y="{50 + i * 14}" fill="{MUTED}" font-size="11">{k}</text>'
+                         f'<text x="796" y="{50 + i * 14}" fill="{INK}" font-size="11" font-weight="600" text-anchor="end">{escape(str(v))}</text>'
+                         for i, (k, v) in enumerate(board))
+    lamp_glow = f'<polygon points="274,178 246,246 316,246 290,178" fill="{ACCENT}" opacity=".09"/>' if night else ""
     updated = now.strftime("%d %b %H:%M IST")
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="380" viewBox="0 0 840 380" shape-rendering="crispEdges" font-family="'Courier New',Courier,monospace" role="img" aria-label="Jack's ops room: {sky_label}, latest commits, this week on the whiteboard">
-<style>
-@keyframes blink{{50%{{opacity:.15}}}}
-.b0{{animation:blink 1.2s steps(1) infinite}}.b1{{animation:blink .8s steps(1) infinite .3s}}.b2{{animation:blink 1.6s steps(1) infinite .7s}}
-.tw0{{animation:blink 2s steps(1) infinite}}.tw1{{animation:blink 2.6s steps(1) infinite .5s}}.tw2{{animation:blink 3.2s steps(1) infinite 1s}}
-.cur{{animation:blink 1s steps(1) infinite}}.beam{{animation:blink 2s steps(1) infinite}}
-.scroll{{animation:scroll {dur}s linear infinite}}@keyframes scroll{{to{{transform:translateY(-{shift}px)}}}}
-.rain{{animation:rain .9s linear infinite}}@keyframes rain{{from{{transform:translateY(-24px)}}to{{transform:translateY(30px)}}}}
-.drift{{animation:drift 14s ease-in-out infinite alternate}}@keyframes drift{{to{{transform:translateX(14px)}}}}
-.pulse{{animation:pulse 3s ease-in-out infinite}}@keyframes pulse{{50%{{opacity:.75}}}}
-.flash{{opacity:0;animation:flash 5s infinite}}@keyframes flash{{0%,88%,94%,100%{{opacity:0}}90%,96%{{opacity:.55}}}}
-.sway{{animation:sway 4s ease-in-out infinite alternate;transform-origin:center bottom}}@keyframes sway{{to{{transform:translateX(2px)}}}}
-.steam{{animation:steam 2.4s ease-in-out infinite}}@keyframes steam{{from{{transform:translateY(0);opacity:.7}}to{{transform:translateY(-16px);opacity:0}}}}
-@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
-</style>
-<rect width="840" height="380" fill="#101826"/>
-<g fill="#141e30"><rect width="840" height="6"/><rect y="60" width="840" height="2"/><rect y="120" width="840" height="2"/><rect y="180" width="840" height="2"/><rect y="240" width="840" height="2"/></g>
-<rect y="300" width="840" height="80" fill="#1b1f2a"/><rect y="300" width="840" height="4" fill="#2a3142"/>
-<rect x="300" y="18" width="240" height="34" fill="#0b1220" stroke="#38f2c6" stroke-width="2"/>
-<text x="420" y="41" fill="#38f2c6" font-size="16" font-weight="bold" text-anchor="middle" class="b2">JXCK // OPS ROOM</text>
-<rect x="36" y="70" width="190" height="150" fill="#5b6b82"/>
-<clipPath id="win"><rect x="44" y="78" width="174" height="134"/></clipPath>
-<g clip-path="url(#win)">{sky_svg}</g>
-<rect x="129" y="78" width="4" height="134" fill="#5b6b82"/><rect x="28" y="220" width="206" height="10" fill="#6b5a44"/>
-<text x="131" y="62" fill="#9fb2cc" font-size="12" text-anchor="middle">{sky_label}</text>
-<rect x="660" y="94" width="120" height="206" fill="#1c2333" stroke="#39445c" stroke-width="3"/>
-{"".join(rack)}
-<text x="720" y="318" fill="#6f7f99" font-size="11" text-anchor="middle">commits, last 7 days</text>
-<rect x="250" y="246" width="390" height="12" fill="#5a4330"/><rect x="266" y="258" width="10" height="42" fill="#4a3728"/><rect x="614" y="258" width="10" height="42" fill="#4a3728"/>
-<rect x="300" y="86" width="290" height="150" fill="#2a3142"/><rect x="438" y="236" width="14" height="10" fill="#2a3142"/>
-<rect x="312" y="98" width="266" height="126" fill="#050a12"/>
-<text x="320" y="110" fill="#5c6b85" font-size="10">jxck@ops:~$ git log --oneline</text>
+    css = (f"{MOTION}.scroll{{animation:scroll {dur}s linear infinite}}@keyframes scroll{{to{{transform:translateY(-{shift}px)}}}}"
+           ".rain{animation:rain 1.4s linear infinite}@keyframes rain{from{transform:translateY(-20px)}to{transform:translateY(28px)}}"
+           ".drift{animation:drift 18s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(12px)}}"
+           ".flash{opacity:0;animation:flash 6s infinite}@keyframes flash{0%,90%,100%{opacity:0}92%{opacity:.4}}")
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="380" viewBox="0 0 840 380" shape-rendering="crispEdges" font-family="{SANS}" role="img" aria-label="Jack's ops room: {sky_label}, latest public commits, this week on the board">
+<style>{css}</style>
+<rect width="840" height="380" fill="{PAPER}"/>{dots(840, 300)}
+<rect y="300" width="840" height="80" fill="{DEEP}"/><rect y="300" width="840" height="2" fill="{LINE}"/>
+<g class="in"><text x="443" y="44" fill="{INK}" font-size="26" font-weight="800" letter-spacing="-1" text-anchor="end" shape-rendering="auto">JXCK</text><rect x="446" y="38" width="6" height="6" fill="{ACCENT}"/>
+<text x="420" y="62" fill="{MUTED}" font-size="11" text-anchor="middle" letter-spacing=".5">ops room</text></g>
+<g class="in" style="animation-delay:.1s"><text x="131" y="62" fill="{MUTED}" font-size="12" text-anchor="middle">{sky_label}</text>
+<rect x="36" y="70" width="190" height="150" fill="{LINE}"/><clipPath id="win"><rect x="44" y="78" width="174" height="134"/></clipPath>
+<g clip-path="url(#win)">{sky_svg}</g><rect x="129" y="78" width="4" height="134" fill="{LINE}"/><rect x="28" y="220" width="206" height="8" fill="{MID}"/></g>
+<g class="in" style="animation-delay:.2s" transform="rotate(-4 266 121)"><rect x="240" y="98" width="52" height="46" fill="{ACCENT}"/>
+<text x="246" y="114" fill="{PAPER}" font-size="9" font-weight="700">now</text>
+<text x="246" y="127" fill="{PAPER}" font-size="8">{t(now_repo[:10], 11)}</text>
+<text x="246" y="137" fill="{PAPER}" font-size="8">{t(now_repo[10:20], 11)}</text></g>
+<g class="in" style="animation-delay:.25s">{lamp_glow}
+<rect x="279" y="236" width="14" height="10" fill="{LINE}"/><rect x="284" y="188" width="4" height="48" fill="{LINE}"/><rect x="272" y="172" width="28" height="10" fill="{ACCENT if night else MUTED}"/>
+<rect x="250" y="246" width="390" height="10" fill="{MID}"/><rect x="266" y="256" width="10" height="44" fill="{RAISED}"/><rect x="614" y="256" width="10" height="44" fill="{RAISED}"/>
+<rect x="300" y="86" width="290" height="150" fill="{MID}"/><rect x="438" y="236" width="14" height="10" fill="{MID}"/><rect x="312" y="98" width="266" height="126" fill="#0e0e10"/>
+<text x="320" y="110" fill="{MUTED}" font-size="10" font-family="{MONO}">jxck@ops:~$ git log --oneline</text>
 <clipPath id="scr"><rect x="312" y="114" width="266" height="92"/></clipPath>
-<g clip-path="url(#scr)" font-size="10.5" fill="#7CFFB2"><g class="scroll">{log}</g></g>
-<text x="320" y="219" fill="#7CFFB2" font-size="11">$ <tspan class="cur">█</tspan></text>
-<rect x="560" y="228" width="18" height="18" fill="#c9c9c9"/><rect x="554" y="242" width="30" height="4" fill="#a9a9a9"/>
-<g fill="#cfd8e6" class="steam"><rect x="564" y="216" width="3" height="6"/><rect x="570" y="210" width="3" height="6"/></g>
-{"".join(extras)}
-<text x="830" y="372" fill="#3c4760" font-size="9" text-anchor="end">updated {updated}</text>
+<g clip-path="url(#scr)" font-size="10.5" font-family="{MONO}" fill="{INK}"><g class="scroll">{log}</g></g>
+<text x="320" y="219" fill="{INK}" font-size="11" font-family="{MONO}">$ <tspan class="cur" fill="{ACCENT}">{CURSOR}</tspan></text>
+<rect x="560" y="228" width="18" height="18" fill="{MUTED}"/><rect x="554" y="242" width="30" height="4" fill="{LINE}"/></g>
+<g class="in" style="animation-delay:.3s"><circle cx="620" cy="70" r="16" fill="{RAISED}" stroke="{LINE}" stroke-width="2" shape-rendering="auto"/>
+<line x1="620" y1="70" x2="{620 + 8 * math.cos(ha):.1f}" y2="{70 + 8 * math.sin(ha):.1f}" stroke="{INK}" stroke-width="2.5" stroke-linecap="round" shape-rendering="auto"/>
+<line x1="620" y1="70" x2="{620 + 12 * math.cos(ma):.1f}" y2="{70 + 12 * math.sin(ma):.1f}" stroke="{ACCENT}" stroke-width="1.6" stroke-linecap="round" shape-rendering="auto"/>
+<rect x="660" y="18" width="148" height="68" rx="6" fill="{RAISED}" stroke="{LINE}" shape-rendering="auto"/>
+<text x="672" y="34" fill="{MUTED}" font-size="10" letter-spacing=".5">this week</text>{board_rows}</g>
+<g class="in" style="animation-delay:.35s"><rect x="660" y="94" width="120" height="206" fill="{RAISED}" stroke="{LINE}" stroke-width="2"/>{"".join(rack)}
+<text x="720" y="318" fill="{MUTED}" font-size="10" text-anchor="middle">commits, last 7 days</text></g>
+<g class="in" style="animation-delay:.4s"><rect x="70" y="282" width="40" height="18" fill="{LINE}"/><rect x="66" y="278" width="48" height="6" fill="{MID}"/>
+<rect x="88" y="{278 - stem}" width="4" height="{stem}" fill="{MUTED}"/>{leaves}
+<text x="90" y="318" fill="{MUTED}" font-size="10" text-anchor="middle">grows with {year} contributions</text></g>
+<text x="828" y="370" fill="{LINE}" font-size="9" text-anchor="end">updated {updated}</text>
 </svg>
 '''
 
+
+# ---------------- cards ----------------
 
 def stats(prof):
-    cells = [("CONTRIBUTIONS", prof["year"]), ("PULL REQUESTS", prof["prs"]), ("STREAK", f'{prof["streak"]}d'),
-             ("BEST STREAK", f'{prof["best"]}d'), ("PUBLIC REPOS", prof["repos"]), ("STARS", prof["stars"])]
-    cols = "".join(f'<text x="{70 + i * 140}" y="42" fill="#e8eef7" font-size="22" font-weight="bold" text-anchor="middle">{escape(str(v))}</text>'
-                   f'<text x="{70 + i * 140}" y="62" fill="#6f7f99" font-size="10" text-anchor="middle">{k}</text>'
+    cells = [("contributions", prof["year"]), ("pull requests", prof["prs"]), ("streak", f'{prof["streak"]}d'),
+             ("best streak", f'{prof["best"]}d'), ("public repos", prof["repos"]), ("stars", prof["stars"])]
+    body = "".join(f'<g class="in" style="animation-delay:{i * .06:.2f}s"><text x="{70 + i * 140}" y="42" fill="{INK}" font-size="22" font-weight="600" text-anchor="middle" letter-spacing="-.5">{escape(str(v))}</text>'
+                   f'<text x="{70 + i * 140}" y="62" fill="{MUTED}" font-size="11" text-anchor="middle">{k}</text></g>'
                    for i, (k, v) in enumerate(cells))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="84" viewBox="0 0 840 84" font-family="'Courier New',Courier,monospace" role="img" aria-label="GitHub stats">
-<rect width="840" height="84" rx="10" fill="#101826"/><rect x="1" y="1" width="838" height="82" rx="10" fill="none" stroke="#243047"/>
-{cols}
-</svg>
-'''
+    return card(840, 84, body, "GitHub stats")
 
 
 def graph(prof):
@@ -355,48 +376,15 @@ def graph(prof):
     if not weeks:
         return None
     top = max(c for _, c in weeks) or 1
-    avg = sum(c for _, c in weeks) / len(weeks)
     x0, y0, h, bw = 48, 180, 120, 14
-    bars, months, last_m = [], [], None
-    for i, (d, c) in enumerate(weeks):
+    bars = []
+    for i, (_, c) in enumerate(weeks):
         bh = max(2, round(h * c / top)) if c else 2
-        x = x0 + i * bw
-        col = "#f2a638" if i == len(weeks) - 1 else ("#38f2c6" if c else "#243047")
-        bars.append(f'<rect x="{x}" y="{y0 - bh}" width="{bw - 3}" height="{bh}" fill="{col}"><title>week of {d}: {c}</title></rect>')
-        m = d[:7]
-        if m != last_m and i % 1 == 0:
-            if last_m is not None:
-                months.append(f'<text x="{x}" y="{y0 + 16}" fill="#6f7f99" font-size="10">{dt.date.fromisoformat(d).strftime("%b")}</text>')
-            last_m = m
-    pi = max(range(len(weeks)), key=lambda i: weeks[i][1])
-    px = x0 + pi * bw + 5
-    ay = y0 - h * avg / top
+        bars.append(f'<rect x="{x0 + i * bw}" y="{y0 - bh}" width="{bw - 3}" height="{bh}" fill="{LEVELS[level(c, top)]}"/>')
     total = sum(c for _, c in weeks)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="210" viewBox="0 0 840 210" shape-rendering="crispEdges" font-family="'Courier New',Courier,monospace" role="img" aria-label="Contributions per week for the last year: {total} in total, busiest week {weeks[pi][1]}">
-<style>.grow{{animation:grow 1.2s ease-out both;transform-origin:0 {y0}px}}@keyframes grow{{from{{transform:scaleY(0)}}}}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>
-<rect width="840" height="210" rx="10" fill="#101826"/><rect x="1" y="1" width="838" height="208" rx="10" fill="none" stroke="#243047"/>
-<text x="24" y="30" fill="#e8eef7" font-size="14" font-weight="bold">contributions / week</text>
-<text x="816" y="30" fill="#6f7f99" font-size="11" text-anchor="end">{total} in 52 weeks · avg {avg:.1f}/wk</text>
-<line x1="{x0}" y1="{ay:.1f}" x2="{x0 + len(weeks) * bw}" y2="{ay:.1f}" stroke="#5c6b85" stroke-dasharray="4 4"/>
-<g class="grow">{"".join(bars)}</g>
-<text x="{px}" y="{y0 - round(h * weeks[pi][1] / top) - 8}" fill="#f2a638" font-size="10" text-anchor="middle">peak {weeks[pi][1]}</text>
-{"".join(months)}
-</svg>
-'''
-
-
-LEVELS = ["#1d2a3d", "#0e7c6b", "#19b394", "#38f2c6", "#ffd166", "#f2a638"]
-
-
-def level(c, top):
-    if c <= 0:
-        return 0
-    return min(5, 1 + int(4 * c / max(top, 1)))
-
-
-def shade(hexcol, f):
-    r, g, b = (int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
-    return f"#{int(r * f):02x}{int(g * f):02x}{int(b * f):02x}"
+    body = (f'<text x="24" y="32" fill="{INK}" font-size="14" font-weight="600">contributions per week</text>'
+            f'<text x="816" y="32" fill="{MUTED}" font-size="11" text-anchor="end">{total} in 52 weeks</text><g class="in">{"".join(bars)}</g>')
+    return card(840, 210, body, f"Contributions per week: {total} in the last year")
 
 
 def skyline(prof):
@@ -407,89 +395,68 @@ def skyline(prof):
     top = max(c for _, c in days) or 1
     wx, wy, dx, dy, hmax = 12.4, 2.0, -6.0, 6.0, 84
     ox, oy = 112, 212
-    cells = []
-    for i, (d, c) in enumerate(days):
-        w, k = divmod(i, 7)
-        cells.append((w * wy + k * dy, w, k, d, c))
-    cells.sort()
-    towers = []
+    cells = sorted(((i // 7) * wy + (i % 7) * dy, i // 7, i % 7, d, c) for i, (d, c) in enumerate(days))
     f = 0.84
+
+    def poly(pts):
+        return " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+
+    towers = []
     for _, w, k, d, c in cells:
         x0, y0 = ox + w * wx + k * dx, oy + w * wy + k * dy
         hgt = 2 if c == 0 else 4 + hmax * (c / top) ** 0.5
         col = LEVELS[level(c, top)]
-        p0 = (x0, y0 - hgt)
-        pw = (x0 + wx * f, y0 + wy * f - hgt)
-        pd = (x0 + dx * f, y0 + dy * f - hgt)
-        pwd = (x0 + (wx + dx) * f, y0 + (wy + dy) * f - hgt)
-
-        def poly(pts):
-            return " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
-
+        p0, pw = (x0, y0 - hgt), (x0 + wx * f, y0 + wy * f - hgt)
+        pd, pwd = (x0 + dx * f, y0 + dy * f - hgt), (x0 + (wx + dx) * f, y0 + (wy + dy) * f - hgt)
         down = lambda q: (q[0], q[1] + hgt)  # noqa: E731
-        topf = poly([p0, pw, pwd, pd])
-        front = poly([pd, pwd, down(pwd), down(pd)])
-        right = poly([pw, pwd, down(pwd), down(pw)])
-        delay = w * 0.035
-        towers.append(f'<g class="t" style="animation-delay:{delay:.2f}s"><title>{d}: {c}</title>'
-                      f'<polygon points="{front}" fill="{shade(col, .66)}"/><polygon points="{right}" fill="{shade(col, .84)}"/>'
-                      f'<polygon points="{topf}" fill="{col}"/></g>')
+        towers.append(f'<g class="t" style="animation-delay:{w * .03:.2f}s"><title>{d}: {c}</title>'
+                      f'<polygon points="{poly([pd, pwd, down(pwd), down(pd)])}" fill="{shade(col, .62)}"/>'
+                      f'<polygon points="{poly([pw, pwd, down(pwd), down(pw)])}" fill="{shade(col, .8)}"/>'
+                      f'<polygon points="{poly([p0, pw, pwd, pd])}" fill="{col}"/></g>')
     nw = (len(days) + 6) // 7
-    b0 = (ox - 4, oy - 2)
-    bw_ = (ox + nw * wx + 4, oy + nw * wy - 2)
+    b0, bw_ = (ox - 4, oy - 2), (ox + nw * wx + 4, oy + nw * wy - 2)
     bd = (ox + 7 * dx - 4, oy + 7 * dy + 4)
     bwd = (bw_[0] + 7 * dx, bw_[1] + 7 * dy + 6)
-    base = (f'<polygon points="{b0[0]:.0f},{b0[1]:.0f} {bw_[0]:.0f},{bw_[1]:.0f} {bwd[0]:.0f},{bwd[1]:.0f} {bd[0]:.0f},{bd[1]:.0f}" fill="#141e30"/>'
-            f'<polygon points="{bd[0]:.0f},{bd[1]:.0f} {bwd[0]:.0f},{bwd[1]:.0f} {bwd[0]:.0f},{bwd[1] + 8:.0f} {bd[0]:.0f},{bd[1] + 8:.0f}" fill="#0e1624"/>')
+    base = (f'<polygon points="{poly([b0, bw_, bwd, bd])}" fill="{RAISED}"/>'
+            f'<polygon points="{poly([bd, bwd, (bwd[0], bwd[1] + 8), (bd[0], bd[1] + 8)])}" fill="{DEEP}"/>')
     total = sum(c for _, c in days)
     best_d, best_c = max(days, key=lambda x: x[1])
     active = sum(1 for _, c in days if c)
-    legend = "".join(f'<rect x="{676 + i * 22}" y="392" width="16" height="10" fill="{c}"/>' for i, c in enumerate(LEVELS))
     best_label = dt.date.fromisoformat(best_d).strftime("%d %b %Y")
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="420" viewBox="0 0 840 420" font-family="'Courier New',Courier,monospace" role="img" aria-label="The last year of contributions as a 3D city: {total} contributions on {active} days, busiest day {best_label} with {best_c}">
-<style>
-.t{{transform-box:fill-box;transform-origin:50% 100%;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}}
-@keyframes rise{{from{{transform:scaleY(0);opacity:0}}}}
-.scan{{animation:scan 7s linear infinite}}@keyframes scan{{from{{transform:translateX(-200px)}}to{{transform:translateX(1040px)}}}}
-@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
-</style>
-<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#38f2c6" stop-opacity="0"/><stop offset=".5" stop-color="#38f2c6" stop-opacity=".10"/><stop offset="1" stop-color="#38f2c6" stop-opacity="0"/></linearGradient></defs>
-<rect width="840" height="420" rx="10" fill="#0b111c"/><rect x="1" y="1" width="838" height="418" rx="10" fill="none" stroke="#243047"/>
-<text x="24" y="32" fill="#e8eef7" font-size="15" font-weight="bold">my year in 3D</text>
-<text x="24" y="52" fill="#6f7f99" font-size="11">{total} contributions · {active} active days · busiest {best_label} ({best_c})</text>
-{base}<g>{"".join(towers)}</g>
-<rect class="scan" x="0" y="60" width="160" height="340" fill="url(#sg)"/>
-<text x="664" y="401" fill="#6f7f99" font-size="10" text-anchor="end">less</text>{legend}<text x="812" y="401" fill="#6f7f99" font-size="10">more</text>
-<text x="24" y="401" fill="#5c6b85" font-size="10">click to spin it in 3D →</text>
-</svg>
-'''
+    legend = "".join(f'<rect x="{676 + i * 22}" y="392" width="16" height="10" rx="2" fill="{c}"/>' for i, c in enumerate(LEVELS))
+    body = (f'<g class="in"><text x="24" y="34" fill="{INK}" font-size="16" font-weight="600" letter-spacing="-.3">my year in 3D</text>'
+            f'<text x="24" y="54" fill="{MUTED}" font-size="11">{total} contributions · {active} active days · busiest {best_label} ({best_c})</text></g>'
+            f'{base}<g>{"".join(towers)}</g>'
+            f'<text x="664" y="401" fill="{MUTED}" font-size="10" text-anchor="end">less</text>{legend}<text x="812" y="401" fill="{MUTED}" font-size="10">more</text>'
+            f'<text x="24" y="401" fill="{MUTED}" font-size="10">open to spin it in 3D <tspan fill="{ACCENT}">→</tspan></text>')
+    css = f".t{{transform-box:fill-box;transform-origin:50% 100%;animation:rise .9s {EASE} both}}@keyframes rise{{from{{transform:scaleY(0);opacity:0}}}}"
+    return card(840, 420, body, f"The last year as a 3D city: {total} contributions, busiest day {best_label}", css)
 
 
 def status(svcs):
     if not svcs:
         return None
-    colors = {"up": "#38f2c6", "slow": "#f2a638", "down": "#ff6b6b"}
     rows = []
     for i, s in enumerate(svcs):
         y = 62 + i * 28
-        col = colors[s["state"]]
+        if s["state"] == "up":
+            dot, word, wc = f'<circle cx="29" cy="{y - 4}" r="4.5" fill="{ACCENT}" class="live"/>', "up", ACCENT
+        elif s["state"] == "slow":
+            dot, word, wc = f'<circle cx="29" cy="{y - 4}" r="4" fill="none" stroke="{ACCENT}" stroke-width="1.6"/>', "slow", ACCENT_SOFT
+        else:
+            dot, word, wc = f'<circle cx="29" cy="{y - 4}" r="4" fill="none" stroke="{MUTED}" stroke-width="1.6"/>', "down", MUTED
         ms = f'{s["ms"]} ms' if s["code"] else "no reply"
-        rows.append(f'<rect x="24" y="{y - 10}" width="10" height="10" fill="{col}" class="{"b0" if s["state"] == "up" else "b1"}"/>'
-                    f'<text x="46" y="{y}" fill="#e8eef7" font-size="13">{t(s["name"], 18)}</text>'
-                    f'<text x="230" y="{y}" fill="#6f7f99" font-size="11">{t(s["host"], 34)}</text>'
-                    f'<text x="700" y="{y}" fill="{col}" font-size="12" text-anchor="end">{s["state"].upper()}</text>'
-                    f'<text x="816" y="{y}" fill="#9fb2cc" font-size="11" text-anchor="end">{ms}</text>')
+        rows.append(f'<g class="in" style="animation-delay:{i * .06:.2f}s">{dot}'
+                    f'<text x="46" y="{y}" fill="{INK}" font-size="13" font-weight="500">{t(s["name"], 18)}</text>'
+                    f'<text x="230" y="{y}" fill="{MUTED}" font-size="11">{t(s["host"], 34)}</text>'
+                    f'<text x="700" y="{y}" fill="{wc}" font-size="12" text-anchor="end">{word}</text>'
+                    f'<text x="816" y="{y}" fill="{MUTED}" font-size="11" text-anchor="end">{ms}</text></g>')
     up = sum(1 for s in svcs if s["state"] == "up")
-    hgt = 40 + 28 * len(svcs) + 8
+    hgt = 48 + 28 * len(svcs)
     when = dt.datetime.now(IST).strftime("%d %b %H:%M IST")
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="{hgt}" viewBox="0 0 840 {hgt}" shape-rendering="crispEdges" font-family="'Courier New',Courier,monospace" role="img" aria-label="Live services: {up} of {len(svcs)} up">
-<style>@keyframes blink{{50%{{opacity:.25}}}}.b0{{animation:blink 2s steps(1) infinite}}.b1{{animation:blink .7s steps(1) infinite}}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>
-<rect width="840" height="{hgt}" rx="10" fill="#101826"/><rect x="1" y="1" width="838" height="{hgt - 2}" rx="10" fill="none" stroke="#243047"/>
-<text x="24" y="28" fill="#e8eef7" font-size="14" font-weight="bold">live services · {up}/{len(svcs)} up</text>
-<text x="816" y="28" fill="#6f7f99" font-size="11" text-anchor="end">checked {when}</text>
-{"".join(rows)}
-</svg>
-'''
+    body = (f'<text x="24" y="30" fill="{INK}" font-size="14" font-weight="600">live services <tspan fill="{MUTED}" font-weight="400">· {up} of {len(svcs)} up</tspan></text>'
+            f'<text x="816" y="30" fill="{MUTED}" font-size="11" text-anchor="end">checked {when}</text>{"".join(rows)}')
+    return card(840, hgt, body, f"Live services: {up} of {len(svcs)} up")
 
 
 def main():

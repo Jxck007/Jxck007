@@ -6,10 +6,10 @@
 
 ### Jegadeesh Nandakumar (JXCK) · DevOps & cloud automation · CSE '28, RIT Chennai
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-jxcks.dev-7C6AF7?style=flat-square&logo=googlechrome&logoColor=white)](https://jxcks.dev/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jegadeesh-nandakumar/)
-[![LeetCode](https://img.shields.io/badge/LeetCode-jxck007-FFA116?style=flat-square&logo=leetcode&logoColor=white)](https://leetcode.com/u/jxck007)
-[![Email](https://img.shields.io/badge/Email-Contact-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:jdnk5607@gmail.com)
+[![Portfolio](https://img.shields.io/badge/Portfolio-jxcks.dev-2b2a2e?style=flat-square&labelColor=222125&logo=googlechrome&logoColor=FF9B77)](https://jxcks.dev/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-2b2a2e?style=flat-square&labelColor=222125&logo=linkedin&logoColor=FF9B77)](https://www.linkedin.com/in/jegadeesh-nandakumar/)
+[![LeetCode](https://img.shields.io/badge/LeetCode-jxck007-2b2a2e?style=flat-square&labelColor=222125&logo=leetcode&logoColor=FF9B77)](https://leetcode.com/u/jxck007)
+[![Email](https://img.shields.io/badge/Email-Contact-2b2a2e?style=flat-square&labelColor=222125&logo=gmail&logoColor=FF9B77)](mailto:jdnk5607@gmail.com)
 
 <img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-stats.svg" width="100%" alt="GitHub stats: contributions, pull requests, streaks, repositories and stars"/>
 
@@ -23,10 +23,10 @@ DevOps intern at **Embryo One** (Sep–Dec 2026). I learn infrastructure by ship
 
 | Project | What it shows | Links |
 |:--|:--|:--|
-| ⏱️ **JLPT N4 Seat Watcher** | Scheduled monitoring: cached state, no overlapping runs, read-only dashboard | [Case study](https://jxcks.dev/work/jlpt-seat-watcher/) · [Code](https://github.com/Jxck007/JLPT-Seat-Watcher) |
-| 🧾 **BillEase** | Tamil and English billing for a real family business (React, Firebase) | [Live](https://bill-ease-gamma.vercel.app) · [Code](https://github.com/Jxck007/BillEase) |
-| 🎮 **Mystery Box** | Ran live for about 65 teams: scoring, leaderboard, admin (Supabase) | [Live](https://mystery-box-seven.vercel.app) · [Code](https://github.com/Jxck007/Mystery-Box) |
-| 📄 **Forge Resume** | AI-assisted resume builder with live preview and export | [Live](https://forge-resume-six.vercel.app/) · [Code](https://github.com/Jxck007/Forge-Resume) |
+| **JLPT N4 Seat Watcher** | Scheduled monitoring: cached state, no overlapping runs, read-only dashboard | [Case study](https://jxcks.dev/work/jlpt-seat-watcher/) · [Code](https://github.com/Jxck007/JLPT-Seat-Watcher) |
+| **BillEase** | Tamil and English billing for a real family business (React, Firebase) | [Live](https://bill-ease-gamma.vercel.app) · [Code](https://github.com/Jxck007/BillEase) |
+| **Mystery Box** | Ran live for about 65 teams: scoring, leaderboard, admin (Supabase) | [Live](https://mystery-box-seven.vercel.app) · [Code](https://github.com/Jxck007/Mystery-Box) |
+| **Forge Resume** | AI-assisted resume builder with live preview and export | [Live](https://forge-resume-six.vercel.app/) · [Code](https://github.com/Jxck007/Forge-Resume) |
 
 ## Live services
 
@@ -69,8 +69,7 @@ DevOps intern at **Embryo One** (Sep–Dec 2026). I learn infrastructure by ship
 
 <a href="https://jxck007.github.io/Jxck007/"><img src="https://raw.githubusercontent.com/Jxck007/Jxck007/ops-room/ops-3d.svg" width="100%" alt="My last year of contributions as a 3D city. Click to open the interactive version."/></a>
 
-<sub>Click the city to spin it in 3D and tap any day.</sub>
+<sub>Open the city to spin it in 3D and tap any day.</sub>
 
-<img src="https://leetcard.jacoblin.cool/jxck007?theme=dark&font=Fira+Code&border=0&radius=12" width="420" alt="LeetCode progress"/>
 
 </div>
