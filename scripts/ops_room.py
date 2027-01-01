@@ -382,14 +382,15 @@ def graph(prof):
 
 
 def skyline(prof):
-    """The last 52 weeks as a straight city: weeks left to right, days top to
-    bottom, one block per day whose height follows that day's contributions."""
+    """The last 52 weeks seen from above: the contribution grid, weeks across and
+    days down, with each day raised as a block so its top and front side show.
+    Busier days stand taller."""
     days = (prof.get("days") or [])[-364:]
     if not days:
         return None
     top = max(c for _, c in days) or 1
-    left, cw, bw, rh, hmax, ex, ey = 64, 14.4, 10.6, 40, 32, 3.4, 3.4
-    base0 = 132
+    left, cw, sq, rh, hmax = 66, 14.4, 12, 38, 22
+    base0 = 116
     blocks = []
     for k in range(7):  # back row first, so nearer rows sit in front
         for i in range(k, len(days), 7):
@@ -399,18 +400,17 @@ def skyline(prof):
             h = 2 if c == 0 else 4 + hmax * (c / top) ** 0.5
             col = LEVELS[level(c, top)]
             blocks.append(f'<g class="t" style="animation-delay:{w * .02:.2f}s"><title>{d}: {c}</title>'
-                          f'<polygon points="{x + bw:.1f},{yb - h:.1f} {x + bw + ex:.1f},{yb - h - ey:.1f} {x + bw + ex:.1f},{yb - ey:.1f} {x + bw:.1f},{yb:.1f}" fill="{shade(col, .72)}"/>'
-                          f'<polygon points="{x:.1f},{yb - h:.1f} {x + ex:.1f},{yb - h - ey:.1f} {x + bw + ex:.1f},{yb - h - ey:.1f} {x + bw:.1f},{yb - h:.1f}" fill="{mix(col, INK, .18) if c else col}"/>'
-                          f'<rect x="{x:.1f}" y="{yb - h:.1f}" width="{bw}" height="{h:.1f}" fill="{col}"/></g>')
+                          f'<rect x="{x}" y="{yb - h + sq:.1f}" width="{sq}" height="{h:.1f}" fill="{shade(col, .55)}"/>'
+                          f'<rect x="{x}" y="{yb - h:.1f}" width="{sq}" height="{sq}" rx="1.5" fill="{mix(col, INK, .12) if c else col}"/></g>')
     names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     first = dt.date.fromisoformat(days[0][0])
-    rows = "".join(f'<text x="24" y="{base0 + k * rh - 2}" fill="{MUTED}" font-size="11">{names[(first.weekday() + 1 + k) % 7]}</text>'
+    rows = "".join(f'<text x="24" y="{base0 + k * rh + 8}" fill="{MUTED}" font-size="11">{names[(first.weekday() + 1 + k) % 7]}</text>'
                    for k in (1, 3, 5))
     months, seen = [], None
     for w in range((len(days) + 6) // 7):
         m = dt.date.fromisoformat(days[w * 7][0]).strftime("%b")
         if m != seen and w < 50:
-            months.append(f'<text x="{left + w * cw:.1f}" y="84" fill="{MUTED}" font-size="11">{m}</text>')
+            months.append(f'<text x="{left + w * cw:.1f}" y="78" fill="{MUTED}" font-size="11">{m}</text>')
         seen = m
     total = sum(c for _, c in days)
     best_d, _ = max(days, key=lambda x: x[1])
@@ -421,7 +421,7 @@ def skyline(prof):
             f'<g>{"".join(blocks)}</g>'
             f'<text x="664" y="401" fill="{MUTED}" font-size="10" text-anchor="end">less</text>{legend}<text x="812" y="401" fill="{MUTED}" font-size="10">more</text>')
     css = f".t{{transform-box:fill-box;transform-origin:50% 100%;animation:rise .9s {EASE} both}}@keyframes rise{{from{{transform:scaleY(0);opacity:0}}}}"
-    return card(840, 420, body, f"The last year as a 3D city, one block per day: {total} contributions, busiest day {best_label}", css)
+    return card(840, 420, body, f"The last year as a 3D grid seen from above, one block per day: {total} contributions, busiest day {best_label}", css)
 
 
 def status(svcs):
