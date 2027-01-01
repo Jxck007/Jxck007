@@ -24,9 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Draw the banner
+      - name: Get the Geist font (SIL Open Font License) to build into the pictures
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet fonttools brotli
+          curl -sSfL -o /tmp/geist.woff2 https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.0/files/geist-latin-wght-normal.woff2
+
+      - name: Draw the pictures
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPS_FONT: /tmp/geist.woff2
         run: python3 scripts/ops_room.py dist
 
       - name: Keep the pictures for review (pull requests)

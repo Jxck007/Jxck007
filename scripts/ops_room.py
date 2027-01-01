@@ -10,6 +10,7 @@ Run with --sample to draw with made-up data and no network.
 import datetime as dt
 import json
 import math
+import re
 import os
 import sys
 import urllib.parse
@@ -278,7 +279,7 @@ def sky(w):
     return "".join(g), escape(f"{CITY} · {temp}{w['label']}")
 
 
-def room(w, lines, prof):
+def room(w, lines, prof, svcs=None):
     sky_svg, sky_label = sky(w)
     prof = prof or {}
     if not lines:
@@ -302,7 +303,9 @@ def room(w, lines, prof):
     ha = math.radians((now.hour % 12 + now.minute / 60) * 30 - 90)
     ma = math.radians(now.minute * 6 - 90)
     week_total = sum(c for _, c in week)
-    board = [("commits", week_total), ("streak", f'{prof.get("streak", "-")}d'), ("this year", prof.get("year", "-"))]
+    svcs = svcs or []
+    sites = f'{sum(1 for s in svcs if s["state"] == "up")}/{len(svcs)} up' if svcs else "-"
+    board = [("commits", week_total), ("streak", f'{prof.get("streak", "-")}d'), ("live sites", sites)]
     now_repo = lines[0][0] if lines[0][0] != "profile" else "-"
     year = prof.get("year") or 0
     stage = 0 if year < 100 else 1 if year < 400 else 2 if year < 900 else 3
@@ -322,8 +325,8 @@ def room(w, lines, prof):
 <style>{css}</style>
 <rect width="840" height="380" fill="{PAPER}"/>{dots(840, 300)}
 <rect y="300" width="840" height="80" fill="{DEEP}"/><rect y="300" width="840" height="2" fill="{LINE}"/>
-<g class="in"><text x="443" y="44" fill="{INK}" font-size="26" font-weight="800" letter-spacing="-1" text-anchor="end" shape-rendering="auto">JXCK</text><rect x="446" y="38" width="6" height="6" fill="{ACCENT}"/>
-<text x="420" y="62" fill="{MUTED}" font-size="11" text-anchor="middle" letter-spacing=".5">ops room</text></g>
+<g class="in"><text x="420" y="42" fill="{INK}" font-size="30" font-weight="600" letter-spacing="-1" text-anchor="middle" shape-rendering="auto">Jegadeesh Nandakumar</text>
+<text x="420" y="64" fill="{ACCENT}" font-size="15" text-anchor="middle" letter-spacing=".4">DevOps &amp; Cloud Infrastructure</text></g>
 <g class="in" style="animation-delay:.1s"><text x="131" y="62" fill="{MUTED}" font-size="12" text-anchor="middle">{sky_label}</text>
 <rect x="36" y="70" width="190" height="150" fill="{LINE}"/><clipPath id="win"><rect x="44" y="78" width="174" height="134"/></clipPath>
 <g clip-path="url(#win)">{sky_svg}</g><rect x="129" y="78" width="4" height="134" fill="{LINE}"/><rect x="28" y="220" width="206" height="8" fill="{MID}"/></g>
@@ -424,8 +427,8 @@ def skyline(prof):
     active = sum(1 for _, c in days if c)
     best_label = dt.date.fromisoformat(best_d).strftime("%d %b %Y")
     legend = "".join(f'<rect x="{676 + i * 22}" y="392" width="16" height="10" rx="2" fill="{c}"/>' for i, c in enumerate(LEVELS))
-    body = (f'<g class="in"><text x="24" y="34" fill="{INK}" font-size="16" font-weight="600" letter-spacing="-.3">my year in 3D</text>'
-            f'<text x="24" y="54" fill="{MUTED}" font-size="11">{total} contributions · {active} active days · busiest {best_label} ({best_c})</text></g>'
+    body = (f'<g class="in"><text x="24" y="40" fill="{INK}" font-size="24" font-weight="600" letter-spacing="-.6">my year in 3D</text>'
+            f'<text x="24" y="66" fill="{MUTED}" font-size="15">{total} contributions · {active} active days · busiest {best_label} ({best_c})</text></g>'
             f'{base}<g>{"".join(towers)}</g>'
             f'<text x="664" y="401" fill="{MUTED}" font-size="10" text-anchor="end">less</text>{legend}<text x="812" y="401" fill="{MUTED}" font-size="10">more</text>'
             f'<text x="24" y="401" fill="{MUTED}" font-size="10">open to spin it in 3D <tspan fill="{ACCENT}">→</tspan></text>')
@@ -459,47 +462,40 @@ def status(svcs):
     return card(840, hgt, body, f"Live services: {up} of {len(svcs)} up")
 
 
-# ---------------- portfolio sections ----------------
-# Content the README shows as cards. Edit here; the Action redraws hourly.
-# Projects and wording follow the DevOps resume.
+# ---------------- portfolio sections (v3) ----------------
+# Cards are drawn 560 wide so their text stays readable on phones.
+# Content follows the DevOps resume; edit here and the Action redraws hourly.
+CW = 560
 PROJECTS = [
-    ("devsecops", "ai-studio-devsecops-assignment", "DevSecOps & Reliability Lab",
-     "AI-assisted 13-service Docker Compose testbed with Nginx, Prometheus/Grafana and Alertmanager; six CI security and quality gates (Gitleaks, Bandit, pip-audit, Trivy, config and integration tests).",
-     "Reduced API p95 by 62–67% in paired k6 tests; four 50-VU runs under 500 ms, 0% HTTP failures.",
-     ["Docker Compose", "GitHub Actions", "k6"]),
-    ("igris", None, "IGRIS Cinema",
-     "Private ARM64 Android server with Termux, runit and Tailscale; monitors 11 services, records SQLite telemetry and exposes nine web interfaces without laptop SSH tunnels.",
-     "Recovery after stopping supervised services: SSH median 1.83 s (3 trials), Jellyfin 8.63 s, Seerr 16.19 s; 12 isolated package-updater tests passed.",
+    ("devsecops", "ai-studio-devsecops-assignment", "DevSecOps & Reliability Lab", "−67%", "API p95 in paired k6 tests",
+     "AI-assisted 13-service Docker Compose testbed with Nginx, Prometheus/Grafana and Alertmanager, behind six CI security and quality gates.",
+     ["Docker Compose", "GitHub Actions", "k6", "Trivy"]),
+    ("igris", None, "IGRIS Cinema", "1.83 s", "SSH median recovery",
+     "Private ARM64 Android server with Termux, runit and Tailscale; monitors 11 services and exposes nine web interfaces without SSH tunnels.",
      ["ARM64", "Termux", "runit", "Tailscale"]),
-    ("portfolio", "portfolio-v2", "Portfolio Cloud Delivery",
-     "GitHub Actions for build, lint, unit and browser tests and security scanning; Cloudflare Pages production deployments from the main branch.",
-     "HTTPS, redirects, security headers and asset caching for jxcks.dev; all 17 sitemap URLs return HTTP 200; Gitleaks, OSV-Scanner and Trivy.",
+    ("portfolio", "portfolio-v2", "Portfolio Cloud Delivery", "17/17", "sitemap URLs return 200",
+     "GitHub Actions for build, lint, tests and security scans; Cloudflare Pages production deploys, HTTPS, headers and caching for jxcks.dev.",
      ["Cloudflare Pages", "GitHub Actions"]),
 ]
-ALSO_BUILT = ["BillEase", "Forge Resume", "Mystery Box", "JLPT Seat Watcher", "ZYPHORIA'26"]
-SOCIALS = [
-    ("portfolio", "portfolio", "jxcks.dev"),
-    ("linkedin", "linkedin", "jegadeesh-nandakumar"),
-    ("github", "github", "Jxck007"),
-    ("email", "email", "jdnk007@gmail.com"),
-]
+ALSO_BUILT = ["BillEase", "Forge Resume", "Mystery Box", "JLPT Seat Watcher"]
+SOCIALS = [("portfolio", "portfolio", "jxcks.dev"), ("linkedin", "linkedin", "jegadeesh-nandakumar"),
+           ("github", "github", "Jxck007"), ("email", "email", "jdnk007@gmail.com")]
+IMPACT = [("3 mo", "DevOps internship"), ("62–67%", "lower API p95 (k6)"), ("11", "services monitored"), ("17/17", "URLs return HTTP 200")]
 EXPERIENCE = ("DevOps Intern", "ISMO Bio-Photonics (Embryo One)", "Sep 2026 – Dec 2026", [
     "Supported production cloud infrastructure and GitHub Actions CI/CD, including PR preview deployments with isolated databases.",
-    "Monitored application and infrastructure metrics and logs with Grafana, Prometheus, Loki and Grafana Alloy.",
-    "Ran k6 load tests and Snyk vulnerability scanning within CI/CD workflows.",
+    "Monitored metrics and logs with Grafana, Prometheus, Loki and Grafana Alloy.",
+    "Ran k6 load tests and Snyk vulnerability scans in CI/CD.",
 ])
 ACHIEVEMENTS = [
-    "Second Prize, Unlock AI – VIT Chennai Vibrance 2026 (Team Jack Sparrow)",
-    "UiPath Academic Alliance Student Automation Developer Associate (Nov 2025)",
-    "Anthropic Claude Academy badges: Claude Code in action, Build an MCP server (Dec 2026)",
-    "Activity Coordinator & Creative Contributor, Centre for Inclusive Innovation, RIT",
+    "Second Prize, Unlock AI – VIT Chennai Vibrance 2026",
+    "UiPath Student Automation Developer Associate (Nov 2025)",
+    "Anthropic Claude Academy: Claude Code in action, Build an MCP server (Dec 2026)",
+    "Activity Coordinator, Centre for Inclusive Innovation, RIT",
 ]
-TOOLBOX = [("cloud & delivery", ["AWS", "Linux", "Git", "GitHub", "GitHub Actions", "CI/CD", "Cloudflare", "VPS"]),
-           ("observability & security", ["Grafana", "Prometheus", "Loki", "Grafana Alloy", "k6", "Snyk"]),
-           ("networking & scripting", ["SSH", "DNS", "HTTP/HTTPS", "Bash", "Python", "TypeScript"]),
-           ("data services", ["PostgreSQL", "Supabase", "Firebase"]),
-           ("familiar with", ["Docker", "Docker Compose", "OpenTofu (IaC)", "Trivy"]),
-           ("learning", ["Kubernetes", "Helm"])]
+TOOLBOX = [("cloud & delivery", ["AWS", "Linux", "Git", "GitHub Actions", "CI/CD", "Cloudflare", "VPS"]),
+           ("observe & secure", ["Grafana", "Prometheus", "Loki", "Alloy", "k6", "Snyk", "Trivy"]),
+           ("script & data", ["Bash", "Python", "TypeScript", "SSH", "DNS", "PostgreSQL", "Supabase", "Firebase"]),
+           ("familiar · learning", ["Docker", "Docker Compose", "OpenTofu (IaC)", "Kubernetes (learning)", "Helm (learning)"])]
 ARTICLES_REPO, ARTICLES_PATH = "Jxck007/portfolio-v2", "portfolio-v2/src/content/articles"
 
 
@@ -538,9 +534,8 @@ def articles():
                 k, v = line.split(":", 1)
                 meta[k.strip()] = v.strip().strip('"')
         if meta.get("title") and meta.get("publishedOn"):
-            out.append({"title": meta["title"], "theme": meta.get("theme", "").title(), "date": meta["publishedOn"],
-                        "slug": meta.get("slug", it["name"][:-3])})
-    return sorted(out, key=lambda a: a["date"], reverse=True)[:3]
+            out.append({"title": meta["title"], "theme": meta.get("theme", "").title(), "date": meta["publishedOn"]})
+    return sorted(out, key=lambda a: a["date"], reverse=True)[:2]
 
 
 def ago(date):
@@ -559,85 +554,158 @@ def wrap(text, n):
     return lines + ([cur] if cur else [])
 
 
-def chips(items, x, y, size=11):
-    out = []
+def chips(items, x, y, size=13, right=CW - 24):
+    """Pills that wrap onto a new row; returns (svg, bottom y)."""
+    out, x0, h = [], x, size + 13
     for it in items:
-        w = 14 + len(it) * size * 0.58
-        out.append(f'<rect x="{x:.0f}" y="{y}" width="{w:.0f}" height="22" rx="11" fill="{RAISED}" stroke="{LINE}"/>'
-                   f'<text x="{x + w / 2:.0f}" y="{y + 15}" fill="{INK}" font-size="{size}" text-anchor="middle">{escape(it)}</text>')
+        w = 18 + len(it) * size * 0.56
+        if x + w > right and x > x0:
+            x, y = x0, y + h + 8
+        out.append(f'<rect x="{x:.0f}" y="{y}" width="{w:.0f}" height="{h}" rx="{h / 2:.0f}" fill="{RAISED}" stroke="{LINE}"/>'
+                   f'<text x="{x + w / 2:.0f}" y="{y + h / 2 + size * .36:.0f}" fill="{INK}" font-size="{size}" text-anchor="middle">{escape(it)}</text>')
         x += w + 8
-    return "".join(out)
+    return "".join(out), y + h
+
+
+def title(text, y=40, size=15):
+    return f'<text x="24" y="{y}" fill="{MUTED}" font-size="{size}" letter-spacing=".2">{escape(text)}</text>'
+
+
+def impact_card():
+    cells = []
+    for i, (big, small) in enumerate(IMPACT):
+        x, y = 24 + (i % 2) * 268, 58 + (i // 2) * 86
+        cells.append(f'<g class="in" style="animation-delay:{i * .06:.2f}s"><text x="{x}" y="{y}" fill="{ACCENT if i == 1 else INK}" font-size="34" font-weight="600" letter-spacing="-1">{escape(big)}</text>'
+                     f'<text x="{x}" y="{y + 26}" fill="{MUTED}" font-size="15">{escape(small)}</text></g>')
+    return card(CW, 208, f'<rect x="280" y="24" width="1" height="160" fill="{LINE}"/><rect x="24" y="103" width="512" height="1" fill="{LINE}"/>{"".join(cells)}',
+                "Resume highlights: " + "; ".join(f"{a} {b}" for a, b in IMPACT))
 
 
 def project_card(p, info):
-    key, repo, title, line1, line2, stack = p
+    key, repo, name, metric, metric_label, line, stack = p
     i = info.get(key)
-    rows = wrap(line1, 100) + wrap(line2, 100)
-    text = "".join(f'<text x="24" y="{76 + k * 18}" fill="{MUTED if k < len(wrap(line1, 100)) else INK}" font-size="12.5">{escape(ln)}</text>' for k, ln in enumerate(rows))
-    where = f"{USER}/{repo}" if repo else "jxcks.dev/work/igris-cinema"
-    meta = f'★ {i["stars"]} · updated {ago(i["pushed"])}' if i else ("case study" if not repo else "")
-    h = 76 + 18 * len(rows) + 44
-    body = (f'<g class="in"><text x="24" y="36" fill="{INK}" font-size="17" font-weight="600" letter-spacing="-.3">{escape(title)}</text>'
-            f'<text x="816" y="36" fill="{ACCENT}" font-size="15" text-anchor="end">↗</text>'
-            f'<text x="24" y="54" fill="{MUTED}" font-size="10.5" font-family="{MONO}">{escape(where)}</text>{text}'
-            f'{chips(stack, 24, h - 38)}'
-            f'<text x="816" y="{h - 22}" fill="{MUTED}" font-size="11" text-anchor="end">{escape(meta)}</text></g>')
-    return card(840, h, body, f"{title}: {line1}")
+    lines = wrap(line, 62)
+    desc = "".join(f'<text x="24" y="{150 + k * 22}" fill="{MUTED}" font-size="15">{escape(ln)}</text>' for k, ln in enumerate(lines))
+    cy = 150 + 22 * len(lines) + 6
+    pills, bottom = chips(stack, 24, cy)
+    meta = f'★ {i["stars"]} · updated {ago(i["pushed"])}' if i else "case study on jxcks.dev"
+    h = bottom + 42
+    body = (f'<g class="in"><text x="24" y="42" fill="{INK}" font-size="22" font-weight="600" letter-spacing="-.5">{escape(name)}</text>'
+            f'<text x="536" y="42" fill="{ACCENT}" font-size="20" text-anchor="end">↗</text>'
+            f'<text x="24" y="90" fill="{ACCENT}" font-size="34" font-weight="600" letter-spacing="-1">{escape(metric)}</text>'
+            f'<text x="24" y="114" fill="{INK}" font-size="15">{escape(metric_label)}</text>'
+            f'{desc}{pills}<text x="24" y="{h - 18}" fill="{MUTED}" font-size="13">{escape(meta)}</text></g>')
+    return card(CW, h, body, f"{name}: {metric} {metric_label}. {line}")
 
 
 def more_card():
-    body = (f'<g class="in"><text x="24" y="33" fill="{MUTED}" font-size="11">also built</text>'
-            f'{chips(ALSO_BUILT, 110, 17, 12)}<text x="816" y="33" fill="{ACCENT}" font-size="14" text-anchor="end">↗</text></g>')
-    return card(840, 56, body, "Also built: " + ", ".join(ALSO_BUILT))
+    pills, bottom = chips(ALSO_BUILT, 24, 58)
+    return card(CW, bottom + 24, f'<g class="in">{title("also built")}<text x="536" y="40" fill="{ACCENT}" font-size="18" text-anchor="end">↗</text>{pills}</g>',
+                "Also built: " + ", ".join(ALSO_BUILT))
 
 
 def social_card(label, handle):
-    body = (f'<g class="in"><text x="18" y="24" fill="{MUTED}" font-size="10.5">{escape(label)}</text>'
-            f'<text x="18" y="43" fill="{INK}" font-size="13" font-weight="500">{t(handle, 40)}</text>'
-            f'<text x="390" y="38" fill="{ACCENT}" font-size="15" text-anchor="end">↗</text></g>')
-    return card(412, 58, body, f"{label}: {handle}")
+    body = (f'<g class="in"><text x="20" y="30" fill="{MUTED}" font-size="14">{escape(label)}</text>'
+            f'<text x="20" y="56" fill="{INK}" font-size="17" font-weight="500">{t(handle, 24)}</text>'
+            f'<text x="256" y="46" fill="{ACCENT}" font-size="20" text-anchor="end">↗</text></g>')
+    return card(276, 76, body, f"{label}: {handle}")
 
 
 def experience_card():
     role, org, when, bullets = EXPERIENCE
-    left = [f'<circle cx="31" cy="60" r="5" fill="{ACCENT}" class="live"/>',
-            f'<text x="50" y="65" fill="{INK}" font-size="14.5" font-weight="600">{escape(role)}</text>',
-            f'<text x="50" y="82" fill="{MUTED}" font-size="11.5">{escape(org)} · {escape(when)}</text>']
-    y = 108
+    parts = [title("experience"),
+             f'<circle cx="30" cy="74" r="6" fill="{ACCENT}" class="live"/>',
+             f'<text x="46" y="81" fill="{INK}" font-size="20" font-weight="600" letter-spacing="-.4">{escape(role)}</text>',
+             f'<text x="46" y="104" fill="{MUTED}" font-size="15">{escape(org)}</text>',
+             f'<text x="46" y="124" fill="{MUTED}" font-size="15">{escape(when)}</text>']
+    y = 158
     for b in bullets:
-        lines = wrap(b, 56)
-        left.append(f'<rect x="50" y="{y - 7}" width="5" height="5" fill="{ACCENT}"/>')
-        left += [f'<text x="64" y="{y + k * 16}" fill="{INK}" font-size="12">{escape(ln)}</text>' for k, ln in enumerate(lines)]
-        y += 16 * len(lines) + 8
-    right, ry = [], 60
+        lines = wrap(b, 58)
+        parts.append(f'<rect x="46" y="{y - 9}" width="6" height="6" fill="{ACCENT}"/>')
+        parts += [f'<text x="62" y="{y + k * 21}" fill="{INK}" font-size="15">{escape(ln)}</text>' for k, ln in enumerate(lines)]
+        y += 21 * len(lines) + 10
+    y += 14
+    parts.append(f'<rect x="24" y="{y - 20}" width="512" height="1" fill="{LINE}"/>{title("certifications & achievements", y + 10)}')
+    y += 44
     for a in ACHIEVEMENTS:
-        lines = wrap(a, 46)
-        right.append(f'<rect x="478" y="{ry - 7}" width="5" height="5" fill="{ACCENT}"/>')
-        right += [f'<text x="492" y="{ry + k * 16}" fill="{INK}" font-size="12">{escape(ln)}</text>' for k, ln in enumerate(lines)]
-        ry += 16 * len(lines) + 10
-    h = max(y, ry) + 10
-    body = (f'<text x="24" y="32" fill="{INK}" font-size="14" font-weight="600">experience</text>'
-            f'<text x="478" y="32" fill="{INK}" font-size="14" font-weight="600">certifications &amp; achievements</text>'
-            f'<rect x="454" y="22" width="1" height="{h - 44}" fill="{LINE}"/>'
-            f'<g class="in">{"".join(left)}</g><g class="in" style="animation-delay:.15s">{"".join(right)}</g>')
-    return card(840, h, body, f"Experience: {role}, {org}, {when}. " + " ".join(ACHIEVEMENTS))
+        lines = wrap(a, 60)
+        parts.append(f'<rect x="24" y="{y - 9}" width="6" height="6" fill="{ACCENT}"/>')
+        parts += [f'<text x="40" y="{y + k * 21}" fill="{INK}" font-size="15">{escape(ln)}</text>' for k, ln in enumerate(lines)]
+        y += 21 * len(lines) + 10
+    return card(CW, y + 6, f'<g class="in">{"".join(parts)}</g>', f"Experience: {role}, {org}, {when}. " + " ".join(ACHIEVEMENTS))
 
 
 def toolbox_card():
-    rows = "".join(f'<g class="in" style="animation-delay:{k * .08:.2f}s"><text x="24" y="{66 + k * 38}" fill="{MUTED}" font-size="11">{escape(label)}</text>'
-                   f'{chips(items, 190, 51 + k * 38, 12)}</g>' for k, (label, items) in enumerate(TOOLBOX))
-    return card(840, 66 + 38 * len(TOOLBOX) - 8, f'<text x="24" y="32" fill="{INK}" font-size="14" font-weight="600">toolbox</text>{rows}', "Toolbox")
+    parts, y = [title("toolbox")], 66
+    for k, (label, items) in enumerate(TOOLBOX):
+        parts.append(f'<text x="24" y="{y + 4}" fill="{MUTED}" font-size="13">{escape(label)}</text>')
+        pills, bottom = chips(items, 24, y + 14)
+        parts.append(pills)
+        y = bottom + 30
+    return card(CW, y - 8, f'<g class="in">{"".join(parts)}</g>',
+                "Toolbox. " + " ".join(f"{label}: {', '.join(items)}." for label, items in TOOLBOX))
 
 
 def writing_card(posts):
     if not posts:
         return None
-    rows = "".join(f'<g class="in" style="animation-delay:{k * .08:.2f}s"><text x="24" y="{70 + k * 46}" fill="{INK}" font-size="14" font-weight="500">{t(p["title"], 72)}</text>'
-                   f'<text x="24" y="{87 + k * 46}" fill="{MUTED}" font-size="11">{escape(p["theme"].lower())} · {dt.date.fromisoformat(p["date"]).strftime("%d %b %Y")}</text>'
-                   f'<text x="816" y="{70 + k * 46}" fill="{ACCENT}" font-size="14" text-anchor="end">↗</text></g>' for k, p in enumerate(posts))
-    body = (f'<text x="24" y="32" fill="{INK}" font-size="14" font-weight="600">latest writing <tspan fill="{MUTED}" font-weight="400">· jxcks.dev/articles</tspan></text>{rows}')
-    return card(840, 52 + 46 * len(posts), body, "Latest writing: " + "; ".join(p["title"] for p in posts))
+    parts, y = [title("latest writing · jxcks.dev")], 76
+    for p in posts:
+        lines = wrap(p["title"], 50)
+        parts += [f'<text x="24" y="{y + k * 24}" fill="{INK}" font-size="18" font-weight="500" letter-spacing="-.2">{escape(ln)}</text>' for k, ln in enumerate(lines)]
+        y += 24 * (len(lines) - 1)
+        parts.append(f'<text x="24" y="{y + 22}" fill="{MUTED}" font-size="13">{escape(p["theme"].lower())} · {dt.date.fromisoformat(p["date"]).strftime("%d %b %Y")}</text>'
+                     f'<text x="536" y="{y}" fill="{ACCENT}" font-size="18" text-anchor="end">↗</text>')
+        y += 64
+    return card(CW, y - 20, f'<g class="in">{"".join(parts)}</g>', "Latest writing: " + "; ".join(p["title"] for p in posts))
 
+
+# ---------------- font ----------------
+# The hourly run passes OPS_FONT (Geist, SIL Open Font License). Each picture gets
+# a tiny subset of it, so every phone shows the same type instead of its own font.
+def font_css(svg):
+    path = os.environ.get("OPS_FONT")
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        import base64
+        import html
+        import io
+        from fontTools import subset
+        from fontTools.ttLib import TTFont
+        from fontTools.varLib import instancer
+    except Exception:  # noqa: BLE001
+        return None
+    chars = set(html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<style>.*?</style>", "", svg, flags=re.S)))) | set("0123456789")
+    faces = []
+    for wght in (400, 600):
+        try:
+            font = TTFont(path)
+            if "fvar" in font:
+                font = instancer.instantiateVariableFont(font, {"wght": wght})
+            opts = subset.Options()
+            opts.flavor = "woff2"
+            opts.layout_features = ["kern", "liga"]
+            sub = subset.Subsetter(opts)
+            sub.populate(text="".join(chars))
+            sub.subset(font)
+            buf = io.BytesIO()
+            font.flavor = "woff2"
+            font.save(buf)
+            faces.append(f"@font-face{{font-family:GE;font-weight:{wght - 100} {wght + 299 if wght == 600 else wght + 99};"
+                         f"src:url(data:font/woff2;base64,{base64.b64encode(buf.getvalue()).decode()}) format('woff2')}}")
+        except Exception as e:  # noqa: BLE001
+            warn(f"font: {e}")
+            return None
+    return "".join(faces)
+
+
+def with_font(svg):
+    css = font_css(svg)
+    if not css:
+        return svg
+    svg = svg.replace('font-family="Geist,', 'font-family="GE,Geist,')
+    return re.sub(r"<style>", f"<style>{css}", svg, count=1)
 
 
 def main():
@@ -647,41 +715,47 @@ def main():
     if "--sample" in sys.argv:
         w, lines, prof, svcs = sample()
         info = {k: {"stars": 1, "pushed": "2026-12-20"} for k, repo, *_ in PROJECTS if repo}
-        posts = [{"title": "Measuring local LLM inference on an 8 GB CPU laptop", "theme": "Local Systems", "date": "2026-12-24", "slug": "a"},
-                 {"title": "Why an interrupted submission needs reconciliation before retry", "theme": "Workflow Engineering", "date": "2026-12-24", "slug": "b"},
-                 {"title": "Operating a small Linux home lab on an Android phone", "theme": "Self-Hosting", "date": "2026-12-24", "slug": "c"}]
+        posts = [{"title": "Measuring local LLM inference on an 8 GB CPU laptop", "theme": "Local Systems", "date": "2026-12-24"},
+                 {"title": "Why an interrupted submission needs reconciliation before retry", "theme": "Workflow Engineering", "date": "2026-12-24"}]
     else:
         w, lines, prof, svcs = weather(), commits(), profile(), services()
         info, posts = repo_info(), articles()
+    embedded = []
 
-    def save(name, svg):
-        if svg:
-            with open(os.path.join(out, name), "w", encoding="utf-8") as f:
-                f.write(svg)
+    def save(name, svg, font=True):
+        if not svg:
+            return
+        if font and name.endswith(".svg"):
+            new = with_font(svg)
+            if new is not svg:
+                embedded.append(name)
+            svg = new
+        with open(os.path.join(out, name), "w", encoding="utf-8") as f:
+            f.write(svg)
 
-    save("ops-room.svg", room(w, lines, prof))
-    if prof:
-        save("ops-stats.svg", stats(prof))
-        save("ops-graph.svg", graph(prof))
-    save("ops-status.svg", status(svcs))
+    save("ops-room.svg", room(w, lines, prof, svcs))
+    save("ops-impact.svg", impact_card())
+    for key, label, handle in SOCIALS:
+        save(f"social-{key}.svg", social_card(label, handle))
     for p in PROJECTS:
         save(f"project-{p[0]}.svg", project_card(p, info))
     save("ops-more.svg", more_card())
-    for key, label, handle in SOCIALS:
-        save(f"social-{key}.svg", social_card(label, handle))
     save("ops-experience.svg", experience_card())
     save("ops-toolbox.svg", toolbox_card())
     save("ops-writing.svg", writing_card(posts))
+    save("ops-status.svg", status(svcs))
     if prof:
+        save("ops-stats.svg", stats(prof))
         save("ops-3d.svg", skyline(prof))
         save("data.json", json.dumps({"user": USER, "updated": dt.datetime.now(IST).isoformat(timespec="minutes"),
-                                      "days": prof.get("days", [])[-364:], "levels": LEVELS}))
+                                      "days": prof.get("days", [])[-364:], "levels": LEVELS}), font=False)
         here = os.path.dirname(os.path.abspath(__file__))
         with open(os.path.join(here, "city.html"), encoding="utf-8") as f:
-            save("index.html", f.read())
-        save(".nojekyll", "\n")
+            save("index.html", f.read(), font=False)
+        save(".nojekyll", "\n", font=False)
+    up = sum(1 for s in svcs if s["state"] == "up")
     print(f"weather={w and (w['kind'] + (' day' if w['day'] else ' night'))} commits={len(lines)} "
-          f"profile={'ok' if prof else 'missing'} repos={len(info)} articles={len(posts)} services={[(x['name'], x['state'], x['code']) for x in svcs]}")
+          f"profile={'ok' if prof else 'missing'} repos={len(info)} articles={len(posts)} sites={up}/{len(svcs)} font={len(embedded)} files")
 
 
 if __name__ == "__main__":
