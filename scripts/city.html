@@ -4,24 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jxck007 · my year in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0b111c;color:#e8eef7;font:15px/1.4 "Courier New",Courier,monospace;overflow:hidden}
+html,body{margin:0;height:100%;background:#151517;color:#F4F0EA;font:15px/1.45 Geist,Inter,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{background-image:radial-gradient(color-mix(in srgb,#B7A7AA 16%,transparent) .9px,transparent 1px);background-size:16px 16px}
 #c{position:fixed;inset:0}
 header{position:fixed;top:16px;left:18px;right:18px;pointer-events:none}
-h1{margin:0;font-size:22px}
-p{margin:4px 0;color:#9fb2cc}
-#tip{position:fixed;pointer-events:none;padding:6px 10px;background:#101826;border:1px solid #38f2c6;border-radius:6px;display:none;white-space:nowrap}
-footer{position:fixed;bottom:14px;left:18px;right:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:#6f7f99;font-size:13px}
-footer a{color:#38f2c6}
-button{font:inherit;background:#101826;color:#e8eef7;border:1px solid #39445c;border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer;pointer-events:auto}
-button:focus-visible{outline:2px solid #38f2c6}
-.legend{display:flex;gap:4px;align-items:center}.legend i{width:14px;height:10px;display:inline-block}
+h1{margin:0;font-size:clamp(28px,4vw,44px);font-weight:600;letter-spacing:-.05em;line-height:1.05}h1 b{color:#FF9B77;font-weight:inherit}
+p{margin:6px 0;color:#BDB4B2;font-size:14px}
+#tip{position:fixed;pointer-events:none;padding:7px 11px;background:#222125;border:1px solid #423C40;border-radius:8px;display:none;white-space:nowrap;font-size:13px}
+footer{position:fixed;bottom:14px;left:18px;right:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;color:#BDB4B2;font-size:13px}
+footer a{color:#FF9B77;text-decoration:none}footer a:hover{text-decoration:underline}
+button{font:inherit;background:#222125;color:#F4F0EA;border:1px solid #423C40;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer;pointer-events:auto;transition:border-color .3s cubic-bezier(.22,1,.36,1)}button:hover{border-color:#FF9B77}
+button:focus-visible{outline:2px solid #FF9B77;outline-offset:2px}
+.legend{display:flex;gap:4px;align-items:center}.legend i{width:14px;height:10px;display:inline-block;border-radius:2px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<header><h1>my year in 3D</h1><p id="sum">loading…</p><p>drag to spin · scroll or pinch to zoom · tap a tower for its day</p></header>
+<header><h1>my year in 3D<b>.</b></h1><p id="sum">loading…</p><p>drag to spin · scroll or pinch to zoom · tap a tower for its day</p></header>
 <div id="tip"></div>
 <footer>
   <button id="spin" type="button">Pause spin</button>
@@ -35,11 +37,11 @@ button:focus-visible{outline:2px solid #38f2c6}
 {
 const $ = id => document.getElementById(id);
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#0b111c');
-scene.fog = new THREE.Fog('#0b111c', 90, 190);
+scene.background = null;
+scene.fog = new THREE.Fog('#151517', 90, 190);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
 camera.position.set(-38, 46, 62);
 const controls = new THREE.OrbitControls(camera, canvas);
@@ -48,9 +50,9 @@ controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 controls.autoRotateSpeed = 0.6;
 controls.maxPolarAngle = Math.PI / 2.1;
 controls.minDistance = 25; controls.maxDistance = 150;
-scene.add(new THREE.HemisphereLight('#bfe3ff', '#1b1f2a', 0.9));
-const sun = new THREE.DirectionalLight('#ffffff', 0.8); sun.position.set(-30, 60, 40); scene.add(sun);
-const ground = new THREE.Mesh(new THREE.BoxGeometry(58, 0.6, 11), new THREE.MeshStandardMaterial({color: '#141e30'}));
+scene.add(new THREE.HemisphereLight('#F4F0EA', '#151517', 0.85));
+const sun = new THREE.DirectionalLight('#FFE6D9', 0.85); sun.position.set(-30, 60, 40); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.BoxGeometry(58, 0.6, 11), new THREE.MeshStandardMaterial({color: '#222125'}));
 ground.position.y = -0.3; scene.add(ground);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -81,7 +83,7 @@ fetch('data.json', {cache: 'no-store'}).then(r => r.json()).then(data => {
   // grow in
   const start = performance.now();
   mesh.scale.y = 0.001;
-  const grow = t => { const p = Math.min(1, (t - start) / 1400); mesh.scale.y = 1 - Math.pow(1 - p, 3); if (p < 1) requestAnimationFrame(grow); };
+  const grow = t => { const p = Math.min(1, (t - start) / 1400); mesh.scale.y = 1 - Math.pow(1 - p, 4); if (p < 1) requestAnimationFrame(grow); };
   requestAnimationFrame(grow);
 }).catch(() => { $('sum').textContent = 'could not load the data'; });
 
