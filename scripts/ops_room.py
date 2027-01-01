@@ -382,48 +382,46 @@ def graph(prof):
 
 
 def skyline(prof):
-    """The last 52 weeks as an isometric city: one tower per day."""
+    """The last 52 weeks as a straight city: weeks left to right, days top to
+    bottom, one block per day whose height follows that day's contributions."""
     days = (prof.get("days") or [])[-364:]
     if not days:
         return None
     top = max(c for _, c in days) or 1
-    wx, wy, dx, dy, hmax = 12.4, 2.0, -6.0, 6.0, 84
-    ox, oy = 112, 212
-    cells = sorted(((i // 7) * wy + (i % 7) * dy, i // 7, i % 7, d, c) for i, (d, c) in enumerate(days))
-    f = 0.84
-
-    def poly(pts):
-        return " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
-
-    towers = []
-    for _, w, k, d, c in cells:
-        x0, y0 = ox + w * wx + k * dx, oy + w * wy + k * dy
-        hgt = 2 if c == 0 else 4 + hmax * (c / top) ** 0.5
-        col = LEVELS[level(c, top)]
-        p0, pw = (x0, y0 - hgt), (x0 + wx * f, y0 + wy * f - hgt)
-        pd, pwd = (x0 + dx * f, y0 + dy * f - hgt), (x0 + (wx + dx) * f, y0 + (wy + dy) * f - hgt)
-        down = lambda q: (q[0], q[1] + hgt)  # noqa: E731
-        towers.append(f'<g class="t" style="animation-delay:{w * .03:.2f}s"><title>{d}: {c}</title>'
-                      f'<polygon points="{poly([pd, pwd, down(pwd), down(pd)])}" fill="{shade(col, .62)}"/>'
-                      f'<polygon points="{poly([pw, pwd, down(pwd), down(pw)])}" fill="{shade(col, .8)}"/>'
-                      f'<polygon points="{poly([p0, pw, pwd, pd])}" fill="{col}"/></g>')
-    nw = (len(days) + 6) // 7
-    b0, bw_ = (ox - 4, oy - 2), (ox + nw * wx + 4, oy + nw * wy - 2)
-    bd = (ox + 7 * dx - 4, oy + 7 * dy + 4)
-    bwd = (bw_[0] + 7 * dx, bw_[1] + 7 * dy + 6)
-    base = (f'<polygon points="{poly([b0, bw_, bwd, bd])}" fill="{RAISED}"/>'
-            f'<polygon points="{poly([bd, bwd, (bwd[0], bwd[1] + 8), (bd[0], bd[1] + 8)])}" fill="{DEEP}"/>')
+    left, cw, bw, rh, hmax, ex, ey = 64, 14.4, 10.6, 40, 32, 3.4, 3.4
+    base0 = 132
+    blocks = []
+    for k in range(7):  # back row first, so nearer rows sit in front
+        for i in range(k, len(days), 7):
+            d, c = days[i]
+            w = i // 7
+            x, yb = left + w * cw, base0 + k * rh
+            h = 2 if c == 0 else 4 + hmax * (c / top) ** 0.5
+            col = LEVELS[level(c, top)]
+            blocks.append(f'<g class="t" style="animation-delay:{w * .02:.2f}s"><title>{d}: {c}</title>'
+                          f'<polygon points="{x + bw:.1f},{yb - h:.1f} {x + bw + ex:.1f},{yb - h - ey:.1f} {x + bw + ex:.1f},{yb - ey:.1f} {x + bw:.1f},{yb:.1f}" fill="{shade(col, .72)}"/>'
+                          f'<polygon points="{x:.1f},{yb - h:.1f} {x + ex:.1f},{yb - h - ey:.1f} {x + bw + ex:.1f},{yb - h - ey:.1f} {x + bw:.1f},{yb - h:.1f}" fill="{mix(col, INK, .18) if c else col}"/>'
+                          f'<rect x="{x:.1f}" y="{yb - h:.1f}" width="{bw}" height="{h:.1f}" fill="{col}"/></g>')
+    names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    first = dt.date.fromisoformat(days[0][0])
+    rows = "".join(f'<text x="24" y="{base0 + k * rh - 2}" fill="{MUTED}" font-size="11">{names[(first.weekday() + 1 + k) % 7]}</text>'
+                   for k in (1, 3, 5))
+    months, seen = [], None
+    for w in range((len(days) + 6) // 7):
+        m = dt.date.fromisoformat(days[w * 7][0]).strftime("%b")
+        if m != seen and w < 50:
+            months.append(f'<text x="{left + w * cw:.1f}" y="84" fill="{MUTED}" font-size="11">{m}</text>')
+        seen = m
     total = sum(c for _, c in days)
-    best_d, best_c = max(days, key=lambda x: x[1])
+    best_d, _ = max(days, key=lambda x: x[1])
     best_label = dt.date.fromisoformat(best_d).strftime("%d %b %Y")
     legend = "".join(f'<rect x="{676 + i * 22}" y="392" width="16" height="10" rx="2" fill="{c}"/>' for i, c in enumerate(LEVELS))
     body = (f'<g class="in"><text x="24" y="40" fill="{INK}" font-size="24" font-weight="600" letter-spacing="-.6">my year in 3D</text>'
-            '</g>'
-            f'{base}<g>{"".join(towers)}</g>'
-            f'<text x="664" y="401" fill="{MUTED}" font-size="10" text-anchor="end">less</text>{legend}<text x="812" y="401" fill="{MUTED}" font-size="10">more</text>'
-            f'<text x="816" y="40" fill="{ACCENT}" font-size="20" text-anchor="end">↗</text>')
+            f'<text x="816" y="40" fill="{ACCENT}" font-size="20" text-anchor="end">↗</text>{"".join(months)}{rows}</g>'
+            f'<g>{"".join(blocks)}</g>'
+            f'<text x="664" y="401" fill="{MUTED}" font-size="10" text-anchor="end">less</text>{legend}<text x="812" y="401" fill="{MUTED}" font-size="10">more</text>')
     css = f".t{{transform-box:fill-box;transform-origin:50% 100%;animation:rise .9s {EASE} both}}@keyframes rise{{from{{transform:scaleY(0);opacity:0}}}}"
-    return card(840, 420, body, f"The last year as a 3D city: {total} contributions, busiest day {best_label}", css)
+    return card(840, 420, body, f"The last year as a 3D city, one block per day: {total} contributions, busiest day {best_label}", css)
 
 
 def status(svcs):
