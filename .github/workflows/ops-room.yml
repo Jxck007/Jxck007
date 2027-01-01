@@ -1,0 +1,50 @@
+name: Ops room banner
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # every hour
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/ops_room.py", ".github/workflows/ops-room.yml"]
+  pull_request:
+    paths: ["scripts/ops_room.py", ".github/workflows/ops-room.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ops-room
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the banner
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/ops_room.py dist
+
+      - name: Keep the pictures for review (pull requests)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ops-room
+          path: dist
+
+      - name: Publish to the ops-room branch
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          git init -q -b ops-room
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Draw ops room $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ops-room
